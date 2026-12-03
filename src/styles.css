@@ -1,0 +1,730 @@
+/* Estilos gerais. As cores, fundos e mesas de cada tema ficam em themes/themes.css,
+   por meio das variáveis abaixo (--accent, --panel-bg...). */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --accent: #f2b705; /* botões e destaques */
+  --accent-text: #222;
+  --panel-bg: rgb(0 0 0 / 35%); /* fundo do placar e dos nomes */
+  --title-font: Georgia, 'Times New Roman', serif;
+  --card-shadow: drop-shadow(0 3px 4px rgb(0 0 0 / 50%));
+  --card-ratio: 240 / 349; /* largura / altura das imagens das cartas */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: #f5f5f0;
+  background-color: #1b1b1b;
+  background-attachment: fixed;
+}
+
+button {
+  font: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   Layout: mesa à esquerda, placar à direita
+   --------------------------------------------------------------------------- */
+
+.game {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* A mesa é uma grade com um lugar de cada lado e o centro no meio.
+   No 1 contra 1 as colunas da esquerda e da direita ficam vazias (e somem). */
+.board {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    '.       top     .'
+    'left    table   right'
+    '.       bottom  .'
+    'actions actions actions';
+  gap: 12px 8px;
+  align-items: center;
+  padding: 22px 18px;
+  border: 12px solid #2b1a10;
+  border-radius: 28px;
+}
+
+.sidebar {
+  position: sticky; /* acompanha a rolagem da página */
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------------------
+   Lugares à mesa
+   --------------------------------------------------------------------------- */
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.seat-top {
+  grid-area: top;
+}
+.seat-bottom {
+  grid-area: bottom;
+  flex-direction: column-reverse; /* seu nome fica embaixo das cartas */
+}
+.seat-left {
+  grid-area: left;
+}
+.seat-right {
+  grid-area: right;
+}
+
+.seat-name {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+/* Destaca de quem é a vez */
+.seat.active .seat-name {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.hand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  min-height: 132px;
+}
+
+/* Cartas de quem está na sua frente: sobrepostas, abertas em leque */
+.seat-top .hand {
+  gap: 0;
+  min-height: 112px;
+}
+.seat-top .card {
+  margin: 0 -10px;
+}
+.seat-top .card:first-child:not(:last-child) {
+  rotate: -8deg;
+  margin-top: 12px;
+}
+.seat-top .card:last-child:not(:first-child) {
+  rotate: 8deg;
+  margin-top: 12px;
+}
+
+/* Jogadores dos lados: cartas deitadas, empilhadas na vertical */
+.seat-left .hand,
+.seat-right .hand {
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  min-width: 84px;
+}
+.seat-left .card,
+.seat-right .card {
+  width: 54px;
+  rotate: 90deg;
+  margin: -16px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Balão do grito de truco (veja sound/useShouts.js)
+   --------------------------------------------------------------------------- */
+
+.seat {
+  position: relative; /* o balão se posiciona em relação ao lugar do jogador */
+}
+.shout {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 230px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 3px solid #161616;
+  border-radius: 18px;
+  background: #fffdf2;
+  color: #161616;
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 55%);
+  font: 400 1.1rem/1.15 Impact, 'Arial Black', 'Franklin Gothic Bold', sans-serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  pointer-events: none; /* não atrapalha o clique nas cartas */
+  rotate: -3deg;
+  /* entra "explodindo" (passa do tamanho e volta) e some sozinho no fim */
+  animation:
+    shout-pop 380ms cubic-bezier(0.2, 1.8, 0.4, 1) both,
+    shout-out 300ms 2500ms ease-in forwards;
+}
+/* Nove e doze: balão amarelo e letra maior */
+.shout-big {
+  background: #ffe14d;
+  font-size: 1.3rem;
+}
+/* O "rabinho" do balão: um quadrado com duas bordas, girado para apontar para quem grita */
+.shout::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: solid #161616;
+  border-width: 0 3px 3px 0;
+  background: inherit;
+}
+@keyframes shout-pop {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+}
+@keyframes shout-out {
+  to {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+
+/* Você: balão acima das suas cartas, rabinho para baixo */
+.seat-bottom .shout {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+}
+.seat-bottom .shout::after {
+  bottom: -9px;
+  left: calc(50% - 7px);
+  rotate: 45deg;
+}
+/* Quem está na sua frente: balão abaixo, rabinho para cima */
+.seat-top .shout {
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  rotate: 3deg;
+}
+.seat-top .shout::after {
+  top: -9px;
+  left: calc(50% - 7px);
+  rotate: 225deg;
+}
+/* Jogadores dos lados: balão virado para o centro da mesa */
+.seat-left .shout {
+  top: 20%;
+  left: calc(100% + 10px);
+}
+.seat-left .shout::after {
+  top: 14px;
+  left: -9px;
+  rotate: 135deg;
+}
+.seat-right .shout {
+  top: 20%;
+  right: calc(100% + 10px);
+  rotate: 3deg;
+}
+.seat-right .shout::after {
+  top: 14px;
+  right: -9px;
+  rotate: -45deg;
+}
+
+/* ---------------------------------------------------------------------------
+   Cartas (imagens em public/cards/)
+   --------------------------------------------------------------------------- */
+
+.card {
+  display: block;
+  width: 88px;
+  aspect-ratio: var(--card-ratio);
+  padding: 0;
+  border: none;
+  background: none;
+  filter: var(--card-shadow);
+}
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.card.small {
+  width: 62px;
+}
+/* A manilha ganha um brilho dourado em volta */
+.card.manilha {
+  filter: drop-shadow(0 0 3px #f2b705) drop-shadow(0 0 5px #f2b705) var(--card-shadow);
+}
+button.card {
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+button.card:not(:disabled):hover {
+  transform: translateY(-12px);
+}
+button.card:disabled {
+  cursor: not-allowed;
+}
+button.card:disabled img {
+  filter: brightness(0.85);
+}
+
+/* ---------------------------------------------------------------------------
+   Centro da mesa
+   --------------------------------------------------------------------------- */
+
+.table {
+  grid-area: table;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas:
+    'deck top    .'
+    'left mid    right'
+    '.    bottom .';
+  gap: 10px 18px;
+  align-items: center;
+  justify-items: center;
+  min-height: 320px;
+  padding: 10px;
+  border-radius: 18px;
+}
+
+.slot {
+  width: 62px;
+  aspect-ratio: var(--card-ratio);
+  border: 2px dashed rgb(255 255 255 / 18%);
+  border-radius: 6px;
+}
+.slot-top {
+  grid-area: top;
+}
+.slot-bottom {
+  grid-area: bottom;
+}
+.slot-left {
+  grid-area: left;
+}
+.slot-right {
+  grid-area: right;
+}
+/* Cartas jogadas ficam levemente tortas, como numa mesa de verdade */
+.slot-left .card {
+  rotate: -7deg;
+}
+.slot-right .card {
+  rotate: 6deg;
+}
+.slot-top .card {
+  rotate: 3deg;
+}
+.slot .card {
+  margin: -2px;
+}
+/* Ao fim da rodada: a carta vencedora brilha e as outras apagam */
+.card.winner {
+  filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 8px var(--accent)) var(--card-shadow);
+}
+.card.loser {
+  opacity: 0.55;
+}
+
+/* Monte + vira */
+.deck {
+  grid-area: deck;
+  justify-self: start;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  row-gap: 4px;
+}
+.pile {
+  position: relative;
+  width: 54px;
+  aspect-ratio: var(--card-ratio);
+}
+.pile .card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.pile .card:nth-child(2) {
+  top: -2px;
+  left: -2px;
+}
+.pile .card:nth-child(3) {
+  top: -4px;
+  left: -4px;
+}
+.deck .vira-card {
+  margin-left: -12px;
+  rotate: 10deg;
+}
+.deck .label {
+  grid-column: 1 / -1;
+  text-align: center;
+  animation: fade-in 300ms var(--deal-delay, 0ms) backwards;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Resultado de cada rodada: verde = sua dupla, vermelho = rival, cinza = empate */
+.trick-pills {
+  grid-area: mid;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pill {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 45%);
+}
+.pill.win {
+  background: #3ddc84;
+  border-color: #3ddc84;
+}
+.pill.loss {
+  background: #ff5a5a;
+  border-color: #ff5a5a;
+}
+.pill.tie {
+  background: #c9c9c9;
+  border-color: #c9c9c9;
+}
+
+.label {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ---------------------------------------------------------------------------
+   Animações
+   --------------------------------------------------------------------------- */
+
+/* Distribuição: cada carta chega voando de fora da tela, uma de cada vez.
+   O atraso (--deal-delay) vem do React; veja src/animation.js.
+   "backwards" deixa a carta escondida no ponto de partida enquanto espera a vez dela. */
+.card.dealt {
+  animation: deal-in 450ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--deal-delay, 0ms) backwards;
+}
+@keyframes deal-in {
+  from {
+    translate: var(--deal-from, 0 -110vh);
+  }
+}
+.seat-left {
+  --deal-from: -40vw -110vh;
+}
+.seat-right {
+  --deal-from: 40vw -110vh;
+}
+
+/* Carta jogada: desliza da direção de quem jogou até o centro da mesa */
+.card.played {
+  animation: play-in 320ms ease-out backwards;
+}
+@keyframes play-in {
+  from {
+    translate: var(--play-from, 0 0);
+    opacity: 0.4;
+  }
+}
+.slot-bottom {
+  --play-from: 0 160px;
+}
+.slot-top {
+  --play-from: 0 -160px;
+}
+.slot-left {
+  --play-from: -180px 0;
+}
+.slot-right {
+  --play-from: 180px 0;
+}
+
+/* Fim da mão: todas as cartas são recolhidas e saem pelo alto da tela.
+   Este bloco vem depois dos outros para substituir as animações acima. */
+.collecting .card {
+  animation: collect 650ms cubic-bezier(0.55, 0, 0.8, 0.3) forwards;
+  pointer-events: none;
+}
+.collecting .card:nth-child(2) {
+  animation-delay: 60ms;
+}
+.collecting .card:nth-child(3) {
+  animation-delay: 120ms;
+}
+@keyframes collect {
+  to {
+    translate: 0 -120vh;
+    rotate: 25deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .collecting .card,
+  .shout {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Ações, placar e barra lateral
+   --------------------------------------------------------------------------- */
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.status {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 1.1rem;
+}
+.actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.actions button.danger {
+  background: #e0e0e0;
+  color: #222;
+}
+.actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+}
+.tool {
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.tool:hover {
+  border-color: var(--accent);
+}
+.toolbar .tool:first-child {
+  flex: 1;
+}
+
+.theme-picker {
+  position: relative;
+}
+.theme-picker > .tool {
+  width: 100%;
+}
+.theme-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 260px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 8px;
+  background: #1d1d1f;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 60%);
+}
+.theme-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-list button:hover {
+  background: rgb(255 255 255 / 8%);
+}
+.theme-list button[aria-selected='true'] {
+  outline: 2px solid var(--accent);
+}
+.theme-list span {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scoreboard-title {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+.score {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+}
+.score-points {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.score.meta {
+  justify-content: center;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* Objetos do tema (copos, cinzeiro, fichas...) */
+.props {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Menu inicial
+   --------------------------------------------------------------------------- */
+
+.menu {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  text-align: center;
+}
+.menu-title {
+  margin: 0;
+  font-family: var(--title-font);
+  font-size: clamp(3rem, 10vw, 5rem);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-shadow: 0 4px 18px rgb(0 0 0 / 60%);
+}
+.menu-subtitle {
+  margin: 4px 0 36px;
+  opacity: 0.8;
+}
+.menu-heading {
+  margin: 28px 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.menu-modes,
+.menu-themes {
+  display: grid;
+  gap: 12px;
+}
+.menu-modes {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.menu-themes {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.menu button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 2px solid rgb(255 255 255 / 15%);
+  border-radius: 10px;
+  background: var(--panel-bg);
+  color: inherit;
+  cursor: pointer;
+}
+.menu button:hover {
+  border-color: var(--accent);
+}
+.menu button span {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.menu-modes button {
+  padding: 22px 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.menu-modes button strong {
+  font-size: 1.3rem;
+}
+.menu-themes button.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Telas estreitas: a lateral não cabe, então o placar volta para o topo
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .game {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    order: -1;
+    position: static;
+  }
+  .scoreboard {
+    flex-direction: row;
+  }
+  .scoreboard-title,
+  .props {
+    display: none;
+  }
+  .board {
+    padding: 16px 8px;
+  }
+}

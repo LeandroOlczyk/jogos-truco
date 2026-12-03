@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 349">
+  <!-- Verso das cartas do tema Rock Bar: caveira de cartola dourada. Desenhado para este projeto. -->
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a6a1c"/>
+      <stop offset=".3" stop-color="#f6e08a"/>
+      <stop offset=".55" stop-color="#b8902a"/>
+      <stop offset=".8" stop-color="#f3d77a"/>
+      <stop offset="1" stop-color="#7a5a14"/>
+    </linearGradient>
+    <radialGradient id="fundo" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#1e1e1e"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <g id="canto">
+      <path d="M0 0 L16 0 M0 0 L0 16" stroke="url(#ouro)" stroke-width="2"/>
+      <path d="M6 6 Q14 6 18 14 Q10 12 6 6 Z M6 6 Q6 14 14 18 Q12 10 6 6 Z" fill="url(#ouro)"/>
+      <circle cx="21" cy="21" r="2" fill="url(#ouro)"/>
+    </g>
+  </defs>
+
+  <rect x="1" y="1" width="238" height="347" rx="13" fill="url(#fundo)" stroke="#6b5214" stroke-width="1.5"/>
+  <rect x="12" y="12" width="216" height="325" rx="8" fill="none" stroke="url(#ouro)" stroke-width="2"/>
+  <rect x="17" y="17" width="206" height="315" rx="5" fill="none" stroke="url(#ouro)" stroke-width=".8" opacity=".7"/>
+  <use href="#canto" transform="translate(24 24)"/>
+  <use href="#canto" transform="translate(216 24) scale(-1 1)"/>
+  <use href="#canto" transform="translate(24 325) scale(1 -1)"/>
+  <use href="#canto" transform="translate(216 325) scale(-1 -1)"/>
+
+  <!-- raios atrás da caveira -->
+  <g stroke="url(#ouro)" stroke-width="1" opacity=".35">
+    <path d="M120 160 L120 40 M120 160 L60 56 M120 160 L180 56 M120 160 L34 110 M120 160 L206 110 M120 160 L30 172 M120 160 L210 172 M120 160 L44 236 M120 160 L196 236"/>
+  </g>
+
+  <!-- cartola -->
+  <g>
+    <path d="M90 108 L94 58 Q120 52 146 58 L150 108 Z" fill="#141414" stroke="url(#ouro)" stroke-width="2"/>
+    <path d="M100 62 L98 104 M112 58 L111 106 M128 58 L129 106 M140 62 L142 104" stroke="url(#ouro)" stroke-width=".8" opacity=".5"/>
+    <path d="M91 94 L149 94 L150 106 L90 106 Z" fill="url(#ouro)"/>
+    <path d="M114 96 L120 104 L126 96 L120 92 Z" fill="#141414"/>
+    <ellipse cx="120" cy="110" rx="48" ry="8" fill="#141414" stroke="url(#ouro)" stroke-width="2"/>
+  </g>
+
+  <!-- caveira -->
+  <path d="M120 116 C92 116 76 134 77 158 C78 172 84 181 92 186 L93 198 C93 204 98 207 103 207 L137 207 C142 207 147 204 147 198 L148 186 C156 181 162 172 163 158 C164 134 148 116 120 116 Z" fill="url(#ouro)"/>
+  <g fill="#141414">
+    <ellipse cx="104" cy="159" rx="12" ry="11" transform="rotate(-8 104 159)"/>
+    <ellipse cx="136" cy="159" rx="12" ry="11" transform="rotate(8 136 159)"/>
+    <path d="M120 170 L113 183 Q120 186 127 183 Z"/>
+  </g>
+  <g stroke="#141414" stroke-linecap="round" fill="none">
+    <path d="M100 196 H140" stroke-width="1.6"/>
+    <path d="M107 190 V205 M114 190 V206 M120 190 V206 M126 190 V206 M133 190 V205" stroke-width="2"/>
+    <path d="M136 124 L140 133 L136 139" stroke-width="1.4"/>
+  </g>
+  <circle cx="104" cy="159" r="2.2" fill="url(#ouro)"/>
+  <circle cx="136" cy="159" r="2.2" fill="url(#ouro)"/>
+
+  <!-- faixa -->
+  <path d="M58 236 L70 228 L170 228 L182 236 L170 244 L70 244 Z" fill="url(#ouro)"/>
+  <path d="M46 240 L60 232 L60 248 Z M194 240 L180 232 L180 248 Z" fill="url(#ouro)" opacity=".75"/>
+  <text x="120" y="241" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="bold" letter-spacing="4" fill="#141414">TRUCO</text>
+
+  <!-- naipes -->
+  <g fill="url(#ouro)" font-family="Georgia, serif" font-size="16" text-anchor="middle">
+    <text x="78" y="286">♠</text><text x="106" y="286">♥</text><text x="134" y="286">♣</text><text x="162" y="286">♦</text>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+Sons usados no jogo. Todos com licença CC0 (domínio público: uso livre, sem
+obrigação de crédito; mesmo assim, fica o agradecimento aos autores).
+
+Cartas, fichas e dados (card-*, chips-*):
+  "Casino Audio", de Kenney (kenney.nl) — veja LICENSE-kenney.txt.
+
+Murros na mesa (murro-1 a murro-4) e bagunça (bagunca): mixados para este projeto
+a partir de várias gravações CC0:
+  - "Punch" e "Impact", de qubodup
+      https://opengameart.org/content/punch
+      https://opengameart.org/content/impact
+  - "35 wooden cracks/hits/destructions", do Independent.nu Ljudbank (enviado por qubodup)
+      https://opengameart.org/content/35-wooden-crackshitsdestructions
+  - "Fantasy Accessory SFX Library", de Vehicle (Jan Schupke): vidros chacoalhando e dados
+      https://opengameart.org/content/fantasy-accessory-sfx-library
+  - "Casino Audio", de Kenney: dados e fichas pulando na mesa
+
+As vozes dos gritos de truco não são gravações: quem fala é a voz do próprio
+navegador (Web Speech API).

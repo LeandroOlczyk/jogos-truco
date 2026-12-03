@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 262">
+  <!-- Vegas Cassino: copo de whisky e fichas de pôquer. Desenhado para este projeto. -->
+  <defs>
+    <filter id="borrar4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="borrar3" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="borrar2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="brilho" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="vidro" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+      <stop offset=".22" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".78" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="volume" x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".3"/>
+      <stop offset=".35" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#000" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+    </linearGradient>
+    <filter id="borrar1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="borrar-leve" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
+    <!-- Fumaça: a turbulência desloca os traços e eles se enrolam como fumaça de verdade -->
+    <filter id="fumaca" x="-100%" y="-30%" width="300%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".04 .11" numOctaves="2" seed="11" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="16" xChannelSelector="R" yChannelSelector="G" result="torto"/>
+      <feGaussianBlur in="torto" stdDeviation="1.3"/>
+    </filter>
+    <linearGradient id="fumaca-cor" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-110">
+      <stop offset="0" stop-color="#f4f1ea" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#e6e3dc" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#dcd9d2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gelo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/>
+      <stop offset=".5" stop-color="#eaf6ff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="vidro2" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".32"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".02"/>
+      <stop offset=".88" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="cilindro" x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".45"/>
+      <stop offset=".22" stop-color="#000" stop-opacity=".05"/>
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#000" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </linearGradient>
+    <radialGradient id="luz-liquido" cx=".62" cy=".72" r=".5">
+      <stop offset="0" stop-color="#ffc24d" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffc24d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="caustica" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#ffab3a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="espuma2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset=".7" stop-color="#f6ead0"/>
+      <stop offset="1" stop-color="#e9cf96"/>
+    </linearGradient>
+    <linearGradient id="papel2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9d6cf"/>
+      <stop offset=".3" stop-color="#ffffff"/>
+      <stop offset=".65" stop-color="#ebe8e1"/>
+      <stop offset="1" stop-color="#a8a49a"/>
+    </linearGradient>
+    <linearGradient id="filtro2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c98a45"/>
+      <stop offset=".3" stop-color="#eeb16a"/>
+      <stop offset=".7" stop-color="#d08a3c"/>
+      <stop offset="1" stop-color="#8a531d"/>
+    </linearGradient>
+    <linearGradient id="cinza2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f8c86"/>
+      <stop offset=".35" stop-color="#d6d3cc"/>
+      <stop offset=".7" stop-color="#a3a09a"/>
+      <stop offset="1" stop-color="#5f5c57"/>
+    </linearGradient>
+    <linearGradient id="queimado" x1="0" x2="1">
+      <stop offset="0" stop-color="#1c120a"/>
+      <stop offset=".45" stop-color="#5a3a1c"/>
+      <stop offset="1" stop-color="#c9b89a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="brasa2" cx=".35" cy=".5" r=".7">
+      <stop offset="0" stop-color="#fff3b8"/>
+      <stop offset=".35" stop-color="#ff9a2e"/>
+      <stop offset=".75" stop-color="#e4430e"/>
+      <stop offset="1" stop-color="#7a1a06"/>
+    </radialGradient>
+    <linearGradient id="whisky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e39a3b"/>
+      <stop offset="1" stop-color="#7a360b"/>
+    </linearGradient>
+    <linearGradient id="ficha-vermelha" x1="0" x2="1">
+      <stop offset="0" stop-color="#5e0d0d"/>
+      <stop offset=".38" stop-color="#c62828"/>
+      <stop offset="1" stop-color="#5e0d0d"/>
+    </linearGradient>
+    <linearGradient id="ficha-azul" x1="0" x2="1">
+      <stop offset="0" stop-color="#0d2460"/>
+      <stop offset=".38" stop-color="#2457c0"/>
+      <stop offset="1" stop-color="#0d2460"/>
+    </linearGradient>
+    <linearGradient id="ficha-preta" x1="0" x2="1">
+      <stop offset="0" stop-color="#030303"/>
+      <stop offset=".38" stop-color="#2e2e2e"/>
+      <stop offset="1" stop-color="#030303"/>
+    </linearGradient>
+    <linearGradient id="ficha-verde" x1="0" x2="1">
+      <stop offset="0" stop-color="#0a3b1d"/>
+      <stop offset=".38" stop-color="#1c8a45"/>
+      <stop offset="1" stop-color="#0a3b1d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Copo de whisky facetado, com gelo -->
+  <defs>
+    <linearGradient id="whisky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8952e"/>
+      <stop offset=".45" stop-color="#bd5c0a"/>
+      <stop offset="1" stop-color="#6e2803"/>
+    </linearGradient>
+    <linearGradient id="whisky-topo" x1="0" x2="1">
+      <stop offset="0" stop-color="#d98a30"/>
+      <stop offset=".45" stop-color="#f7c170"/>
+      <stop offset="1" stop-color="#c06818"/>
+    </linearGradient>
+    <linearGradient id="fundo-grosso" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8600f" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#e9a24a" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffe1a8" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <!-- sombra e a luz cor de âmbar que atravessa o whisky e cai na mesa -->
+  <ellipse cx="82" cy="149" rx="51" ry="12" fill="#000" opacity=".5" filter="url(#borrar4)"/>
+  <ellipse cx="94" cy="151" rx="30" ry="8" fill="url(#caustica)"/>
+  <ellipse cx="96" cy="151" rx="10" ry="2.4" fill="#fff1c9" opacity=".6" filter="url(#borrar-leve)"/>
+
+  <!-- parede de trás do copo -->
+  <path d="M30 40 A40 8.5 0 0 1 110 40" fill="none" stroke="#fff" stroke-opacity=".25"/>
+
+  <!-- whisky -->
+  <path d="M35.05 92 L36.66 126 A33.34 9.31 0 0 0 103.34 126 L104.95 92 Z" fill="url(#whisky2)"/>
+  <path d="M35.05 92 L36.66 126 A33.34 9.31 0 0 0 103.34 126 L104.95 92 Z" fill="url(#luz-liquido)"/>
+  <path d="M35.05 92 L36.66 126 A33.34 9.31 0 0 0 103.34 126 L104.95 92 Z" fill="url(#cilindro)"/>
+  <ellipse cx="70" cy="126" rx="33.34" ry="9.31" fill="#ffd08a" opacity=".25"/>
+  <ellipse cx="70" cy="92" rx="34.95" ry="8.99" fill="url(#whisky-topo)"/>
+  <ellipse cx="62" cy="90" rx="19.22" ry="2.2" fill="#fff" opacity=".18"/>
+
+    <clipPath id="sub-g1"><rect x="0" y="90" width="220" height="200"/></clipPath>
+    <g>
+      <rect x="41" y="69" width="30" height="27" rx="4.5" transform="rotate(-14 56 84)" fill="url(#gelo)" stroke="#fff" stroke-opacity=".8"/>
+      <rect x="44.5" y="72.5" width="23" height="20" rx="3" transform="rotate(-14 56 84)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+      <ellipse cx="56" cy="84" rx="6.6" ry="5.4" fill="#fff" opacity=".35" filter="url(#borrar1)"/>
+      <path d="M45 72 l10.5 -1" transform="rotate(-14 56 84)" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      <g clip-path="url(#sub-g1)">
+        <rect x="41" y="69" width="30" height="27" rx="4.5" transform="rotate(-14 56 84)" fill="#c46c1c" opacity=".55"/>
+      </g>
+      <path d="M41 90 q15 2 30 0" stroke="#ffe3a6" stroke-opacity=".8" stroke-width="1" fill="none"/>
+    </g>
+
+    <clipPath id="sub-g2"><rect x="0" y="95" width="220" height="200"/></clipPath>
+    <g>
+      <rect x="72" y="77" width="26" height="23.4" rx="4.5" transform="rotate(17 85 90)" fill="url(#gelo)" stroke="#fff" stroke-opacity=".8"/>
+      <rect x="75.5" y="80.5" width="19" height="16.4" rx="3" transform="rotate(17 85 90)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+      <ellipse cx="85" cy="90" rx="5.72" ry="4.68" fill="#fff" opacity=".35" filter="url(#borrar1)"/>
+      <path d="M76 80 l9.1 -1" transform="rotate(17 85 90)" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      <g clip-path="url(#sub-g2)">
+        <rect x="72" y="77" width="26" height="23.4" rx="4.5" transform="rotate(17 85 90)" fill="#c46c1c" opacity=".55"/>
+      </g>
+      <path d="M72 95 q13 2 26 0" stroke="#ffe3a6" stroke-opacity=".8" stroke-width="1" fill="none"/>
+    </g>
+  <ellipse cx="70" cy="92" rx="34.95" ry="8.99" fill="none" stroke="#ffe6b0" stroke-opacity=".75"/>
+
+  <!-- fundo grosso do copo, que pega a cor do whisky -->
+  <path d="M36.66 126 L35.5 146 A34.5 9.5 0 0 0 104.5 146 L103.34 126 A33.34 9.31 0 0 1 36.66 126 Z" fill="url(#fundo-grosso)"/>
+  <path d="M36.66 126 A33.34 9.31 0 0 0 103.34 126" fill="none" stroke="#fff" stroke-opacity=".45"/>
+  <path d="M37 145 A33 9.5 0 0 0 103 145" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>
+
+  <!-- vidro da frente, facetado -->
+  <path d="M30 40 L35 146 A35 9.5 0 0 0 105 146 L110 40 Z" fill="url(#vidro2)"/>
+  <g><path d="M32.41 42.91 L37.11 149.25 L43.19 152.11 L39.36 45.46 Z" fill="#fff" opacity=".07"/><path d="M32.41 42.91 L37.11 149.25" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M39.36 45.46 L43.19 152.11 L52.5 154.23 L50 47.36 Z" fill="#000" opacity=".09"/><path d="M39.36 45.46 L43.19 152.11" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M50 47.36 L52.5 154.23 L63.92 155.36 L63.05 48.37 Z" fill="#fff" opacity=".07"/><path d="M50 47.36 L52.5 154.23" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M63.05 48.37 L63.92 155.36 L76.08 155.36 L76.95 48.37 Z" fill="#000" opacity=".09"/><path d="M63.05 48.37 L63.92 155.36" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M76.95 48.37 L76.08 155.36 L87.5 154.23 L90 47.36 Z" fill="#fff" opacity=".07"/><path d="M76.95 48.37 L76.08 155.36" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M90 47.36 L87.5 154.23 L96.81 152.11 L100.64 45.46 Z" fill="#000" opacity=".09"/><path d="M90 47.36 L87.5 154.23" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M100.64 45.46 L96.81 152.11 L102.89 149.25 L107.59 42.91 Z" fill="#fff" opacity=".07"/><path d="M100.64 45.46 L96.81 152.11" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/><path d="M107.59 42.91 L102.89 149.25" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/></g>
+  <path d="M30 40 L35 146 A35 9.5 0 0 0 105 146 L110 40 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1"/>
+
+  <!-- borda grossa -->
+  <ellipse cx="70" cy="40" rx="40" ry="8.5" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
+  <ellipse cx="70" cy="40.6" rx="37.4" ry="7.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".8"/>
+
+  <!-- reflexos de luz -->
+  <path d="M36 52 L41 130" stroke="#fff" stroke-opacity=".45" stroke-width="4.5" stroke-linecap="round" filter="url(#borrar1)"/>
+  <path d="M34.5 54 L39.5 128" stroke="#fff" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M103 56 L99 126" stroke="#fff" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="44" cy="45" rx="5" ry="1.6" fill="#fff" opacity=".95" filter="url(#borrar-leve)"/>
+
+  <!-- pilha de 10 ficha(s) azul(s) -->
+  <ellipse cx="175" cy="173" rx="29" ry="11" fill="#000" opacity=".5" filter="url(#borrar3)"/>
+  <path d="M150 163.4 L150 168 A22 8 0 0 0 194 168 L194 163.4 Z" fill="url(#ficha-azul)"/><rect x="154.71" y="169.61" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="169.36" y="171.9" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="185.51" y="169.61" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M150 168 A22 8 0 0 0 194 168" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 158.8 L150 163.4 A22 8 0 0 0 194 163.4 L194 158.8 Z" fill="url(#ficha-azul)"/><rect x="159.12" y="166.32" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="174.26" y="167.1" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M150 163.4 A22 8 0 0 0 194 163.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 154.2 L150 158.8 A22 8 0 0 0 194 158.8 L194 154.2 Z" fill="url(#ficha-azul)"/><rect x="163.73" y="162.42" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="179.31" y="161.88" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M150 158.8 A22 8 0 0 0 194 158.8" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 149.6 L150 154.2 A22 8 0 0 0 194 154.2 L194 149.6 Z" fill="url(#ficha-azul)"/><rect x="154.71" y="155.81" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="169.36" y="158.1" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="185.51" y="155.81" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M150 154.2 A22 8 0 0 0 194 154.2" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 145 L150 149.6 A22 8 0 0 0 194 149.6 L194 145 Z" fill="url(#ficha-azul)"/><rect x="159.12" y="152.52" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="174.26" y="153.3" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M150 149.6 A22 8 0 0 0 194 149.6" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 140.4 L150 145 A22 8 0 0 0 194 145 L194 140.4 Z" fill="url(#ficha-azul)"/><rect x="163.73" y="148.62" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="179.31" y="148.08" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M150 145 A22 8 0 0 0 194 145" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 135.8 L150 140.4 A22 8 0 0 0 194 140.4 L194 135.8 Z" fill="url(#ficha-azul)"/><rect x="154.71" y="142.01" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="169.36" y="144.3" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="185.51" y="142.01" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M150 140.4 A22 8 0 0 0 194 140.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 131.2 L150 135.8 A22 8 0 0 0 194 135.8 L194 131.2 Z" fill="url(#ficha-azul)"/><rect x="159.12" y="138.72" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="174.26" y="139.5" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M150 135.8 A22 8 0 0 0 194 135.8" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 126.6 L150 131.2 A22 8 0 0 0 194 131.2 L194 126.6 Z" fill="url(#ficha-azul)"/><rect x="163.73" y="134.82" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="179.31" y="134.28" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M150 131.2 A22 8 0 0 0 194 131.2" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M150 122 L150 126.6 A22 8 0 0 0 194 126.6 L194 122 Z" fill="url(#ficha-azul)"/><rect x="154.71" y="128.21" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="169.36" y="130.5" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="185.51" y="128.21" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M150 126.6 A22 8 0 0 0 194 126.6" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <ellipse cx="172" cy="122" rx="22" ry="8" fill="#2f66d2"/>
+  <ellipse cx="172" cy="122" rx="19" ry="6.9" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-dasharray="4.2 3.3"/>
+  <ellipse cx="172" cy="122" rx="12.1" ry="4.4" fill="#1d4aa6" stroke="#f4f1ea" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="167" cy="120" rx="11" ry="2.4" fill="#fff" opacity=".14"/>
+
+  <!-- pilha de 7 ficha(s) vermelha(s) -->
+  <ellipse cx="143" cy="215" rx="29" ry="11" fill="#000" opacity=".5" filter="url(#borrar3)"/>
+  <path d="M118 205.4 L118 210 A22 8 0 0 0 162 210 L162 205.4 Z" fill="url(#ficha-vermelha)"/><rect x="122.71" y="211.61" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="137.36" y="213.9" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="153.51" y="211.61" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M118 210 A22 8 0 0 0 162 210" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 200.8 L118 205.4 A22 8 0 0 0 162 205.4 L162 200.8 Z" fill="url(#ficha-vermelha)"/><rect x="127.12" y="208.32" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="142.26" y="209.1" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M118 205.4 A22 8 0 0 0 162 205.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 196.2 L118 200.8 A22 8 0 0 0 162 200.8 L162 196.2 Z" fill="url(#ficha-vermelha)"/><rect x="131.73" y="204.42" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="147.31" y="203.88" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M118 200.8 A22 8 0 0 0 162 200.8" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 191.6 L118 196.2 A22 8 0 0 0 162 196.2 L162 191.6 Z" fill="url(#ficha-vermelha)"/><rect x="122.71" y="197.81" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="137.36" y="200.1" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="153.51" y="197.81" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M118 196.2 A22 8 0 0 0 162 196.2" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 187 L118 191.6 A22 8 0 0 0 162 191.6 L162 187 Z" fill="url(#ficha-vermelha)"/><rect x="127.12" y="194.52" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="142.26" y="195.3" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M118 191.6 A22 8 0 0 0 162 191.6" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 182.4 L118 187 A22 8 0 0 0 162 187 L162 182.4 Z" fill="url(#ficha-vermelha)"/><rect x="131.73" y="190.62" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="147.31" y="190.08" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M118 187 A22 8 0 0 0 162 187" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M118 177.8 L118 182.4 A22 8 0 0 0 162 182.4 L162 177.8 Z" fill="url(#ficha-vermelha)"/><rect x="122.71" y="184.01" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="137.36" y="186.3" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="153.51" y="184.01" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M118 182.4 A22 8 0 0 0 162 182.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <ellipse cx="140" cy="177.8" rx="22" ry="8" fill="#d43a3a"/>
+  <ellipse cx="140" cy="177.8" rx="19" ry="6.9" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-dasharray="4.2 3.3"/>
+  <ellipse cx="140" cy="177.8" rx="12.1" ry="4.4" fill="#b01e1e" stroke="#f4f1ea" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="135" cy="175.8" rx="11" ry="2.4" fill="#fff" opacity=".14"/>
+
+  <!-- pilha de 4 ficha(s) preta(s) -->
+  <ellipse cx="193" cy="243" rx="29" ry="11" fill="#000" opacity=".5" filter="url(#borrar3)"/>
+  <path d="M168 233.4 L168 238 A22 8 0 0 0 212 238 L212 233.4 Z" fill="url(#ficha-preta)"/><rect x="172.71" y="239.61" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="187.36" y="241.9" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="203.51" y="239.61" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M168 238 A22 8 0 0 0 212 238" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M168 228.8 L168 233.4 A22 8 0 0 0 212 233.4 L212 228.8 Z" fill="url(#ficha-preta)"/><rect x="177.12" y="236.32" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="192.26" y="237.1" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M168 233.4 A22 8 0 0 0 212 233.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M168 224.2 L168 228.8 A22 8 0 0 0 212 228.8 L212 224.2 Z" fill="url(#ficha-preta)"/><rect x="181.73" y="232.42" width="5.1" height="3.6" fill="#f4f1ea"/><rect x="197.31" y="231.88" width="4.74" height="3.6" fill="#f4f1ea"/><path d="M168 228.8 A22 8 0 0 0 212 228.8" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M168 219.6 L168 224.2 A22 8 0 0 0 212 224.2 L212 219.6 Z" fill="url(#ficha-preta)"/><rect x="172.71" y="225.81" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="187.36" y="228.1" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="203.51" y="225.81" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M168 224.2 A22 8 0 0 0 212 224.2" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <ellipse cx="190" cy="219.6" rx="22" ry="8" fill="#353535"/>
+  <ellipse cx="190" cy="219.6" rx="19" ry="6.9" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-dasharray="4.2 3.3"/>
+  <ellipse cx="190" cy="219.6" rx="12.1" ry="4.4" fill="#232323" stroke="#f4f1ea" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="185" cy="217.6" rx="11" ry="2.4" fill="#fff" opacity=".14"/>
+
+  <!-- pilha de 1 ficha(s) verde(s) -->
+  <ellipse cx="65" cy="221" rx="29" ry="11" fill="#000" opacity=".5" filter="url(#borrar3)"/>
+  <path d="M40 211.4 L40 216 A22 8 0 0 0 84 216 L84 211.4 Z" fill="url(#ficha-verde)"/><rect x="44.71" y="217.61" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="59.36" y="219.9" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="75.51" y="217.61" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M40 216 A22 8 0 0 0 84 216" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <ellipse cx="62" cy="211.4" rx="22" ry="8" fill="#24a153"/>
+  <ellipse cx="62" cy="211.4" rx="19" ry="6.9" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-dasharray="4.2 3.3"/>
+  <ellipse cx="62" cy="211.4" rx="12.1" ry="4.4" fill="#18793b" stroke="#f4f1ea" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="57" cy="209.4" rx="11" ry="2.4" fill="#fff" opacity=".14"/>
+
+  <!-- pilha de 2 ficha(s) vermelha(s) -->
+  <ellipse cx="99" cy="251" rx="29" ry="11" fill="#000" opacity=".5" filter="url(#borrar3)"/>
+  <path d="M74 241.4 L74 246 A22 8 0 0 0 118 246 L118 241.4 Z" fill="url(#ficha-vermelha)"/><rect x="78.71" y="247.61" width="3.77" height="3.6" fill="#f4f1ea"/><rect x="93.36" y="249.9" width="5.28" height="3.6" fill="#f4f1ea"/><rect x="109.51" y="247.61" width="3.77" height="3.6" fill="#f4f1ea"/><path d="M74 246 A22 8 0 0 0 118 246" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <path d="M74 236.8 L74 241.4 A22 8 0 0 0 118 241.4 L118 236.8 Z" fill="url(#ficha-vermelha)"/><rect x="83.12" y="244.32" width="4.63" height="3.6" fill="#f4f1ea"/><rect x="98.26" y="245.1" width="5.15" height="3.6" fill="#f4f1ea"/><path d="M74 241.4 A22 8 0 0 0 118 241.4" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <ellipse cx="96" cy="236.8" rx="22" ry="8" fill="#d43a3a"/>
+  <ellipse cx="96" cy="236.8" rx="19" ry="6.9" fill="none" stroke="#f4f1ea" stroke-width="2.2" stroke-dasharray="4.2 3.3"/>
+  <ellipse cx="96" cy="236.8" rx="12.1" ry="4.4" fill="#b01e1e" stroke="#f4f1ea" stroke-opacity=".6" stroke-width=".8"/>
+  <ellipse cx="91" cy="234.8" rx="11" ry="2.4" fill="#fff" opacity=".14"/>
+</svg>

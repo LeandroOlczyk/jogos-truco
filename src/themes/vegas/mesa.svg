@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330">
+  <!-- Vegas Cassino: estampa dourada no feltro, em volta do centro da mesa. -->
+  <defs>
+    <path id="arco-topo" d="M42 165 A138 126 0 0 1 318 165"/>
+    <path id="arco-base" d="M30 165 A150 138 0 0 0 330 165"/>
+  </defs>
+  <g fill="none" stroke="#e3c35a" opacity=".4">
+    <ellipse cx="180" cy="165" rx="172" ry="155" stroke-width="2.2"/>
+    <ellipse cx="180" cy="165" rx="164" ry="147" stroke-width=".9"/>
+  </g>
+  <g fill="#e3c35a" opacity=".45" font-family="Georgia, 'Times New Roman', serif" font-size="15" letter-spacing="5" text-anchor="middle">
+    <text><textPath href="#arco-topo" startOffset="50%">TRUCO PAULISTA</textPath></text>
+    <text font-size="12"><textPath href="#arco-base" startOffset="50%">♠  ATÉ DOZE PONTOS  ♣</textPath></text>
+  </g>
+</svg>

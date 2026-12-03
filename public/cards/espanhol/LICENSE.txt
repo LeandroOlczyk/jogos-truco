@@ -1,0 +1,15 @@
+Baralho espanhol (usado no tema Boteco do Zé)
+
+Frentes das cartas: recortadas de "Baraja española completa.png", de Basquetteur,
+no Wikimedia Commons:
+https://commons.wikimedia.org/wiki/File:Baraja_espa%C3%B1ola_completa.png
+
+Licença: Creative Commons Atribuição-CompartilhaIgual 3.0 (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR
+
+Alterações feitas para este projeto: a folha original foi cortada em cartas
+separadas (208 × 319 px), só as 40 usadas no truco (1 a 7, sota, cavalo e rei),
+e convertida para WebP. Estas imagens continuam sob a mesma licença CC BY-SA 3.0:
+quem as reutilizar precisa dar o crédito acima e manter a licença.
+
+Verso (verso.svg): desenhado para este projeto; também fica sob CC BY-SA 3.0.

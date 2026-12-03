@@ -1,0 +1,257 @@
+// Regras do Truco Paulista para 2 jogadores (1 contra 1) ou 4 (2 contra 2).
+//
+// Os jogadores são numerados a partir de 0, na ordem em que jogam.
+// Com 4 jogadores, os parceiros ficam frente a frente: a dupla 0 é formada
+// pelos jogadores 0 e 2, e a dupla 1 pelos jogadores 1 e 3.
+// Com 2 jogadores, cada um é a sua própria "dupla" (jogador 0 → dupla 0).
+//
+// Tudo aqui é "puro": as funções recebem o estado atual e devolvem um estado NOVO,
+// sem alterar o antigo e sem usar Math.random. Isso facilita os testes e combina
+// com o useReducer do React.
+
+import { cardStrength } from './cards.js';
+
+export const WINNING_SCORE = 12;
+export const TIE = 'tie'; // rodada empatada ("cangou")
+export const NOBODY = 'nobody'; // mão em que ninguém pontua
+export const PLAYER_COUNTS = [2, 4];
+const CARDS_PER_HAND = 3;
+
+// Valor da mão depois de cada pedido: 1 → truco (3) → seis → nove → doze.
+const NEXT_VALUE = { 1: 3, 3: 6, 6: 9, 9: 12 };
+export const VALUE_NAMES = { 3: 'Truco', 6: 'Seis', 9: 'Nove', 12: 'Doze' };
+
+export function nextValue(value) {
+  return NEXT_VALUE[value] ?? null;
+}
+
+// Jogadores pares são da dupla 0; ímpares, da dupla 1.
+export const teamOf = (player) => player % 2;
+export const otherTeam = (team) => 1 - team;
+const nextPlayer = (state, player) => (player + 1) % state.players;
+
+// ---------------------------------------------------------------------------
+// Criação da partida e distribuição das cartas
+// ---------------------------------------------------------------------------
+
+export function createGame(deck, players = 2) {
+  return startGame(deck, players, 0);
+}
+
+// `handNumber` só cresce, mesmo entre partidas: a tela usa esse número para
+// saber que as cartas são novas e precisam ser distribuídas com animação.
+function startGame(deck, players, handNumber) {
+  if (!PLAYER_COUNTS.includes(players)) {
+    throw new Error(`Número de jogadores inválido: ${players}`);
+  }
+  return dealHand({ players, score: [0, 0], handNumber, log: [] }, deck, 0);
+}
+
+// `deck` precisa vir embaralhado de fora, porque o reducer não pode ser aleatório.
+function dealHand(state, deck, starter) {
+  const hands = Array.from({ length: state.players }, (_, player) =>
+    deck.slice(player * CARDS_PER_HAND, (player + 1) * CARDS_PER_HAND),
+  );
+  const vira = deck[state.players * CARDS_PER_HAND];
+
+  return {
+    ...state,
+    phase: 'playing', // 'playing' | 'handOver' | 'gameOver'
+    handNumber: state.handNumber + 1,
+    handStarter: starter, // quem é "mão" (joga primeiro nesta mão)
+    turn: starter,
+    hands,
+    vira,
+    table: [], // cartas da rodada atual: [{ player, card }]
+    tricks: [], // rodadas já jogadas: [{ plays, winner (dupla), winningPlayer }]
+    handValue: 1,
+    truco: null, // pedido pendente: { requestedBy, value }
+    lastRaiseTeam: null, // a dupla que pediu por último não pode pedir de novo
+    handWinner: null, // dupla que ganhou a mão
+    log: [...state.log, { type: 'deal', player: starter, vira }],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Perguntas sobre o estado (usadas pelo reducer, pela tela e pelo bot)
+// ---------------------------------------------------------------------------
+
+export function canPlayCard(state, player) {
+  return state.phase === 'playing' && state.truco === null && state.turn === player;
+}
+
+export function canAskTruco(state, player) {
+  return (
+    canPlayCard(state, player) &&
+    nextValue(state.handValue) !== null &&
+    state.lastRaiseTeam !== teamOf(player)
+  );
+}
+
+// Qualquer jogador da dupla adversária pode responder a um pedido de truco.
+export function isAwaitingResponse(state, player) {
+  return (
+    state.phase === 'playing' &&
+    state.truco !== null &&
+    teamOf(state.truco.requestedBy) !== teamOf(player)
+  );
+}
+
+// Correr vale tanto para responder a um pedido de truco quanto na sua vez de jogar
+// ("ir pro baralho", quando a mão está ruim).
+export function canRun(state, player) {
+  return isAwaitingResponse(state, player) || canPlayCard(state, player);
+}
+
+export function canRaise(state, player) {
+  return isAwaitingResponse(state, player) && nextValue(state.truco.value) !== null;
+}
+
+// Decide quem ganhou a mão a partir do resultado das rodadas (por dupla).
+// Devolve 0, 1, NOBODY ou null (ainda não dá para saber).
+export function resolveHand(results) {
+  const [r1, r2, r3] = results;
+
+  if (results.length < 2) return null;
+
+  if (results.length === 2) {
+    if (r1 !== TIE && r1 === r2) return r1; // ganhou as duas
+    if (r1 === TIE && r2 !== TIE) return r2; // empatou a 1ª, vale a 2ª
+    if (r1 !== TIE && r2 === TIE) return r1; // empatou a 2ª, vale a 1ª
+    return null; // 1 a 1 ou dois empates: vai para a 3ª
+  }
+
+  if (r3 !== TIE) return r3;
+  if (r1 !== TIE) return r1; // empatou a 3ª, vale quem ganhou a 1ª
+  return NOBODY; // três empates
+}
+
+// ---------------------------------------------------------------------------
+// Reducer: recebe o estado e uma ação, devolve o próximo estado
+// ---------------------------------------------------------------------------
+
+export function gameReducer(state, action) {
+  switch (action.type) {
+    case 'PLAY_CARD':
+      return playCard(state, action.player, action.cardIndex);
+    case 'ASK_TRUCO':
+      return askTruco(state, action.player);
+    case 'ACCEPT':
+      return accept(state, action.player);
+    case 'RAISE':
+      return raise(state, action.player);
+    case 'RUN':
+      return run(state, action.player);
+    case 'NEXT_HAND':
+      if (state.phase !== 'handOver') return state;
+      return dealHand(state, action.deck, nextPlayer(state, state.handStarter));
+    case 'NEW_GAME':
+      return startGame(action.deck, action.players ?? state.players, state.handNumber);
+    default:
+      return state;
+  }
+}
+
+// Ações inválidas (fora da vez, carta inexistente...) devolvem o estado sem mudança.
+
+function playCard(state, player, cardIndex) {
+  if (!canPlayCard(state, player)) return state;
+  const card = state.hands[player][cardIndex];
+  if (!card) return state;
+
+  const hands = state.hands.map((hand, p) =>
+    p === player ? hand.filter((_, i) => i !== cardIndex) : hand,
+  );
+  const table = [...state.table, { player, card }];
+  const next = { ...state, hands, table, log: [...state.log, { type: 'play', player, card }] };
+
+  if (table.length < state.players) return { ...next, turn: nextPlayer(state, player) };
+  return finishTrick(next);
+}
+
+function finishTrick(state) {
+  const strengths = state.table.map((play) => cardStrength(play.card, state.vira));
+  const best = Math.max(...strengths);
+  const bestPlays = state.table.filter((_, i) => strengths[i] === best);
+  const bestTeams = new Set(bestPlays.map((play) => teamOf(play.player)));
+
+  // Só empata quando as cartas mais fortes são de duplas diferentes.
+  // Se o empate é entre parceiros, a dupla ganha a rodada do mesmo jeito.
+  const winner = bestTeams.size > 1 ? TIE : teamOf(bestPlays[0].player);
+  const winningPlayer = winner === TIE ? null : bestPlays[0].player;
+
+  const tricks = [...state.tricks, { plays: state.table, winner, winningPlayer }];
+  const next = {
+    ...state,
+    tricks,
+    table: [],
+    // Quem fez a rodada começa a próxima. No empate, começa quem abriu a rodada.
+    turn: winningPlayer ?? state.table[0].player,
+    log: [...state.log, { type: 'trick', team: winner, player: winningPlayer }],
+  };
+
+  const handWinner = resolveHand(tricks.map((trick) => trick.winner));
+  return handWinner === null ? next : finishHand(next, handWinner);
+}
+
+function finishHand(state, team) {
+  const score = [...state.score];
+  if (team !== NOBODY) {
+    score[team] = Math.min(WINNING_SCORE, score[team] + state.handValue);
+  }
+  const gameOver = team !== NOBODY && score[team] >= WINNING_SCORE;
+
+  const log = [...state.log, { type: 'hand', team, value: state.handValue }];
+  if (gameOver) log.push({ type: 'game', team });
+
+  return {
+    ...state,
+    score,
+    truco: null,
+    handWinner: team,
+    phase: gameOver ? 'gameOver' : 'handOver',
+    log,
+  };
+}
+
+function askTruco(state, player) {
+  if (!canAskTruco(state, player)) return state;
+  const value = nextValue(state.handValue);
+  return {
+    ...state,
+    truco: { requestedBy: player, value },
+    log: [...state.log, { type: 'truco', player, value }],
+  };
+}
+
+function accept(state, player) {
+  if (!isAwaitingResponse(state, player)) return state;
+  const { value, requestedBy } = state.truco;
+  return {
+    ...state,
+    handValue: value,
+    lastRaiseTeam: teamOf(requestedBy),
+    truco: null,
+    log: [...state.log, { type: 'accept', player, value }],
+  };
+}
+
+// Aumentar ("seis!") é aceitar o pedido atual e pedir mais em seguida.
+function raise(state, player) {
+  if (!canRaise(state, player)) return state;
+  const value = nextValue(state.truco.value);
+  return {
+    ...state,
+    handValue: state.truco.value,
+    truco: { requestedBy: player, value },
+    log: [...state.log, { type: 'truco', player, value }],
+  };
+}
+
+// Quem corre entrega a mão à dupla adversária pelo valor que já estava aceito.
+// Se havia um pedido pendente, ele é descartado: correr do truco vale 1, não 3.
+function run(state, player) {
+  if (!canRun(state, player)) return state;
+  const next = { ...state, log: [...state.log, { type: 'run', player }] };
+  return finishHand(next, otherTeam(teamOf(player)));
+}

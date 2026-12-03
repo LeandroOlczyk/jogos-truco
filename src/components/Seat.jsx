@@ -1,0 +1,39 @@
+import Card from './Card.jsx';
+
+// Um lugar à mesa: o nome do jogador e as cartas na mão dele.
+// `position` é 'bottom' (você), 'top', 'left' ou 'right'.
+// `timing` vem de dealTiming() (animation.js) e diz quando cada carta chega.
+// `shout` é o grito de truco desse jogador (veja useShouts.js), mostrado num balão.
+export default function Seat({ state, timing, player, position, name, active, shout, faceDown, onPlay, disabled }) {
+  const cards = state.hands[player];
+  const sideways = position === 'left' || position === 'right';
+
+  return (
+    <section className={`seat seat-${position}${active ? ' active' : ''}`}>
+      <span className="seat-name">{name}</span>
+      {shout && (
+        // A chave muda a cada grito, para o balão "explodir" de novo mesmo se for o mesmo jogador.
+        <p key={shout.id} className={`shout${shout.value >= 9 ? ' shout-big' : ''}`}>
+          {shout.text}
+        </p>
+      )}
+      <div className="hand">
+        {cards.map((card, i) => (
+          <Card
+            // O número da mão na chave faz o React criar cartas novas a cada mão,
+            // e é isso que dispara a animação de distribuição (classe "dealt").
+            key={`${state.handNumber}-${card.rank}-${card.suit}`}
+            card={card}
+            vira={state.vira}
+            faceDown={faceDown}
+            small={sideways}
+            className="dealt"
+            style={{ '--deal-delay': `${timing.cardDelay(i, player, state.handStarter)}ms` }}
+            onClick={onPlay ? () => onPlay(i) : undefined}
+            disabled={disabled}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

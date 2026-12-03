@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 349">
+  <defs>
+    <pattern id="trelica" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="11" height="11" fill="#a51c24"/>
+      <path d="M0 0H11M0 0V11" stroke="#f3e6d8" stroke-width="1.1" opacity=".55"/>
+      <circle cx="5.5" cy="5.5" r="1.4" fill="#f3e6d8" opacity=".45"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="238" height="347" rx="13" fill="#fff" stroke="#c9c9c9" stroke-width="1.5"/>
+  <rect x="13" y="13" width="214" height="323" rx="7" fill="url(#trelica)"/>
+  <rect x="19" y="19" width="202" height="311" rx="5" fill="none" stroke="#f3e6d8" stroke-width="2" opacity=".85"/>
+  <ellipse cx="120" cy="174.5" rx="44" ry="60" fill="#a51c24" stroke="#f3e6d8" stroke-width="3"/>
+  <ellipse cx="120" cy="174.5" rx="36" ry="52" fill="none" stroke="#f3e6d8" stroke-width="1.2" opacity=".7"/>
+  <path d="M120 132 L131 174.5 L120 217 L109 174.5 Z M92 174.5 L120 165 L148 174.5 L120 184 Z" fill="#f3e6d8"/>
+  <circle cx="120" cy="174.5" r="5" fill="#a51c24" stroke="#f3e6d8" stroke-width="1.5"/>
+</svg>
