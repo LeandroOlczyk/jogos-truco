@@ -3,7 +3,7 @@
 // Gravações reais com licença CC0 (uso livre); veja public/sounds/LICENSE.txt.
 
 // Cada som tem algumas variações; a cada vez sorteamos uma, para não ficar repetitivo.
-const SOUNDS = {
+export const SOUNDS = {
   // carta escorregando na mesa
   card: [
     'card-slide-1.ogg',
@@ -28,6 +28,22 @@ const SOUNDS = {
   murro: ['murro-1.ogg', 'murro-2.ogg', 'murro-3.ogg', 'murro-4.ogg'],
   // dados rolando e copos chacoalhando, para o nove e o doze
   bagunca: ['bagunca.ogg'],
+  // tim-tim de dois copos: toca quando uma partida termina e um copo de vodka enche
+  brinde: ['brinde.ogg'],
+  // gritos gravados (veja VOICES, logo abaixo)
+  truco: ['voz-truco.ogg'],
+};
+
+// Qual grito cada pedido usa e onde caem os murros na mesa (em ms, dentro da gravação):
+// o primeiro murro na primeira sílaba e o segundo na segunda (TRU-CO).
+// O grito só toca quando VOCÊ pede (veja useShouts.js). Um pedido com null toca só os
+// murros e a bagunça. Gravou um "SEEEIS!"? Acrescente o arquivo em SOUNDS e troque o null
+// por { sound: 'seis', beats: [...] }, com os murros nas sílabas do seu grito.
+export const VOICES = {
+  3: { sound: 'truco', beats: [0, 400] },
+  6: null,
+  9: null,
+  12: null,
 };
 
 const VOLUME = 0.8;
@@ -55,49 +71,16 @@ export function soundDuration(name, fallbackMs) {
   return Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : fallbackMs;
 }
 
-export function playSound(name, volume = VOLUME) {
+// Toca um som pelo nome (sorteando uma das variações).
+// `rate` muda a velocidade: acima de 1 fica mais rápido e mais agudo; abaixo de 1, mais lento e grave.
+export function playSound(name, { volume = VOLUME, rate = 1 } = {}) {
   const variants = SOUNDS[name];
   const file = variants[Math.floor(Math.random() * variants.length)];
   // cloneNode() permite tocar o mesmo som duas vezes ao mesmo tempo.
   const audio = getAudio(file).cloneNode();
   audio.volume = volume;
+  audio.playbackRate = rate;
+  audio.preservesPitch = false; // senão o navegador mantém o tom e só muda a velocidade
   // O navegador bloqueia som antes do primeiro clique na página; ignoramos esse erro.
   audio.play().catch(() => {});
-}
-
-// ---------------------------------------------------------------------------
-// Voz (Web Speech API): o navegador lê o texto em voz alta.
-// ---------------------------------------------------------------------------
-
-const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
-
-// Cada jogador tem um tom de voz: o bot/rival 1 é mais grave, o parceiro mais agudo...
-const PLAYER_PITCH = [1, 0.7, 1.2, 0.85];
-const PLAYER_RATE = [1.1, 1, 1.15, 1.05];
-
-// Se o sistema tiver mais de uma voz em português, cada jogador fica com uma.
-function playerVoice(player) {
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-') === 'pt-BR');
-  return voices.length > 0 ? voices[player % voices.length] : null;
-}
-
-// Fala os pedaços de uma fala (veja speechParts em falas.js) com a voz de `player`.
-// Não cancela o que já está sendo dito: as falas entram numa fila e saem uma depois da outra.
-export function speak(parts, player = 0) {
-  if (!hasSpeech) return;
-  const voice = playerVoice(player);
-  for (const part of parts) {
-    const utterance = new SpeechSynthesisUtterance(part.text);
-    utterance.lang = 'pt-BR';
-    if (voice) utterance.voice = voice;
-    utterance.volume = 1;
-    utterance.rate = PLAYER_RATE[player] * part.rate;
-    utterance.pitch = Math.min(2, PLAYER_PITCH[player] * part.pitch);
-    speechSynthesis.speak(utterance);
-  }
-}
-
-// Cala a boca de todo mundo (ao desligar o som ou sair da partida).
-export function stopSpeaking() {
-  if (hasSpeech) speechSynthesis.cancel();
 }

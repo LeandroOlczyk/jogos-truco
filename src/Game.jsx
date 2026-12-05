@@ -1,28 +1,44 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { COLLECT_MS, DEFAULT_DEAL_MS, dealTiming } from './animation.js';
+import { COLLECT_MS, DEFAULT_DEAL_MS, dealTiming, HAND_MESSAGE_DELAY_MS, HAND_MESSAGE_MS } from './animation.js';
+import { sortearNomes } from './bots/nomes.js';
 import { decideBotAction } from './bots/simpleBot.js';
 import Actions from './components/Actions.jsx';
+import GameOverBanner from './components/GameOverBanner.jsx';
+import HandMessage from './components/HandMessage.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
 import Seat from './components/Seat.jsx';
+import SeriesCounter from './components/SeriesCounter.jsx';
 import Table from './components/Table.jsx';
 import ThemePicker from './components/ThemePicker.jsx';
 import { createDeck, shuffle } from './engine/cards.js';
-import { canPlayCard, createGame, gameReducer, isAwaitingResponse, teamOf } from './engine/game.js';
+import {
+  canPlayCard,
+  createGame,
+  gameReducer,
+  isAwaitingResponse,
+  NOBODY,
+  seriesWinner,
+  teamOf,
+} from './engine/game.js';
 import { playSound, soundDuration } from './sound/sounds.js';
 import { useGameSounds } from './sound/useGameSounds.js';
 import { useShouts } from './sound/useShouts.js';
-import { getTheme } from './themes/index.js';
 
 const HUMAN = 0;
 
 // Onde cada jogador senta, na ordem da vez. Com 4, o parceiro fica à sua frente.
 const SEATS = { 2: ['bottom', 'top'], 4: ['bottom', 'right', 'top', 'left'] };
-const PLAYER_NAMES = { 2: ['Você', 'Bot'], 4: ['Você', 'Rival 1', 'Parceiro', 'Rival 2'] };
-const TEAM_NAMES = { 2: ['Você', 'Bot'], 4: ['Sua dupla', 'Dupla rival'] };
+// Os bots ganham nomes engraçados (src/bots/nomes.js), sorteados a cada jogo começado do zero.
+// Com 4, a ordem da vez é: você, rival da direita, parceiro (à sua frente), rival da esquerda.
+const playerNames = (bots) => ['Você', ...bots];
+const buildTeamNames = (players, bots) => (players === 2 ? ['Você', bots[0]] : ['Sua dupla', 'Dupla rival']);
+// Nos copos da melhor de 3 cabe pouco texto: só quem ganhou, do seu ponto de vista.
+const SERIES_LABELS = { 2: ['Você', 'Ele'], 4: ['Nós', 'Eles'] };
 
 const BOT_DELAY_MS = 900;
 const AFTER_TRICK_DELAY_MS = 1600; // tempo para ver quem ganhou a rodada
-const ANSWER_TRUCO_DELAY_MS = 2600; // deixa o grito do truco terminar antes da resposta
+const ANSWER_TRUCO_DELAY_MS = 1800; // dá tempo de ouvir o grito e ler o balão antes da resposta
+const NEXT_GAME_DELAY_MS = 6000; // quanto tempo o letreiro de fim de partida fica na mesa
 
 // O embaralhamento fica fora do reducer, porque o reducer precisa ser puro.
 const newDeck = () => shuffle(createDeck());
@@ -31,6 +47,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   const [state, dispatch] = useReducer(gameReducer, players, (n) => createGame(newDeck(), n));
   const [muted, setMuted] = useState(false);
   const [collecting, setCollecting] = useState(false);
+  const [bots, setBots] = useState(() => sortearNomes(players - 1));
 
   // A distribuição dura o mesmo tempo que o som de embaralhar (lido do arquivo de áudio).
   // Recalcula a cada mão: na primeira, o som pode ainda não ter terminado de carregar.
@@ -48,14 +65,14 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   }, [state.handNumber, timing]);
 
   const seats = SEATS[players];
-  const names = PLAYER_NAMES[players];
-  const teamNames = TEAM_NAMES[players];
+  const names = playerNames(bots);
+  const teams = buildTeamNames(players, bots);
 
   useGameSounds(state.log, HUMAN, muted);
 
   // useRef guarda uma referência ao elemento <main> da mesa, que treme a cada murro.
   const boardRef = useRef(null);
-  const shout = useShouts(state.log, muted, boardRef);
+  const shout = useShouts(state.log, HUMAN, muted, boardRef);
   const shoutOf = (player) => (shout?.player === player ? shout : null);
 
   // Toda vez que o estado muda, perguntamos aos bots se algum quer agir.
@@ -78,6 +95,28 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
       setCollecting(false);
     }, COLLECT_MS);
   }
+
+  // Fim de uma partida (alguém chegou a 12) sem fim da melhor de 3: depois de alguns
+  // segundos de comemoração, a próxima partida começa sozinha (ou antes, pelo botão).
+  // Se o botão for clicado, `collecting` vira true, waitingNextGame vira false e o
+  // cleanup cancela este timer: a partida não é pulada duas vezes.
+  const seriesOver = seriesWinner(state) !== null;
+  const waitingNextGame = state.phase === 'gameOver' && !seriesOver && !collecting;
+  useEffect(() => {
+    if (!waitingNextGame) return;
+    const timer = setTimeout(() => collectThen({ type: 'NEXT_GAME' }), NEXT_GAME_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [waitingNextGame]);
+
+  // Fim da mão: aparece a frase no meio da mesa (HandMessage) e, quando ela some, as cartas
+  // são recolhidas e a próxima mão é distribuída sozinha, sem botão de "Próxima mão".
+  // Quando `collecting` vira true, handEnded vira false e a frase sai da tela.
+  const handEnded = state.phase === 'handOver' && !collecting;
+  useEffect(() => {
+    if (!handEnded) return;
+    const timer = setTimeout(() => collectThen({ type: 'NEXT_HAND' }), HAND_MESSAGE_DELAY_MS + HAND_MESSAGE_MS);
+    return () => clearTimeout(timer);
+  }, [handEnded]);
 
   const isActive = (player) => state.phase === 'playing' && !state.truco && state.turn === player;
 
@@ -110,6 +149,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           name={names[HUMAN]}
           active={isActive(HUMAN)}
           shout={shoutOf(HUMAN)}
+          faceDown={state.escurinha} // na escurinha (11 a 11) nem você vê as suas cartas
           disabled={!canPlayCard(state, HUMAN) || collecting || dealing}
           onPlay={(cardIndex) => dispatch({ type: 'PLAY_CARD', player: HUMAN, cardIndex })}
         />
@@ -118,12 +158,21 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           state={state}
           me={HUMAN}
           names={names}
-          teamNames={teamNames}
+          teamNames={teams}
           dispatch={dispatch}
           busy={collecting || dealing}
-          onNextHand={() => collectThen({ type: 'NEXT_HAND' })}
-          onNewGame={() => collectThen({ type: 'NEW_GAME' })}
+          onNextGame={() => collectThen({ type: 'NEXT_GAME' })}
+          onNewGame={() => {
+            setBots(sortearNomes(players - 1)); // jogo novo, adversários novos
+            collectThen({ type: 'NEW_GAME' });
+          }}
         />
+
+        {handEnded && <HandMessage key={state.handNumber} outcome={handOutcome(state.handWinner, teamOf(HUMAN))} />}
+
+        {state.phase === 'gameOver' && !collecting && (
+          <GameOverBanner state={state} teamNames={teams} myTeam={teamOf(HUMAN)} />
+        )}
       </main>
 
       <aside className="sidebar">
@@ -140,12 +189,22 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           </button>
         </div>
         <ThemePicker theme={theme} onChange={onThemeChange} />
-        <Scoreboard score={state.score} teamNames={teamNames} handValue={state.handValue} />
-        {/* Decoração do tema (src/themes/<tema>/acessorios.svg) */}
-        <img className="props" src={getTheme(theme).props} alt="" aria-hidden="true" />
+        <Scoreboard
+          score={state.score}
+          teamNames={teams}
+          gameNumber={state.series.games.length + (state.phase === 'gameOver' ? 0 : 1)}
+        />
+        {/* Copos de cerveja da melhor de 3, logo abaixo do placar */}
+        <SeriesCounter games={state.series.games} labels={SERIES_LABELS[players]} myTeam={teamOf(HUMAN)} />
       </aside>
     </div>
   );
+}
+
+// A mão foi boa ou ruim para você? (com 4 jogadores, para a sua dupla)
+function handOutcome(winner, myTeam) {
+  if (winner === NOBODY) return 'empate';
+  return winner === myTeam ? 'vitoria' : 'derrota';
 }
 
 // Procura o primeiro bot que tem algo a fazer agora.

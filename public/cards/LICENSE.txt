@@ -4,9 +4,13 @@ Convertidas para WebP (240 px de largura); só as 40 cartas usadas no truco.
 
 Verso (verso.svg): desenhado para este projeto.
 
-Baralho dourado (pasta dourado/, usado no tema Rock Bar): gerado a partir das mesmas
+Baralho dourado (pasta dourado/, usado no tema Motorcycle Club): gerado a partir das mesmas
 cartas, com o fundo trocado por preto e a tinta por dourado. O verso (dourado/verso.svg)
 foi desenhado para este projeto.
 
-Baralho espanhol (pasta espanhol/, usado no tema Boteco do Zé): de Basquetteur, no
-Wikimedia Commons, sob CC BY-SA 3.0. Veja espanhol/LICENSE.txt.
+Baralho espanhol (pasta espanhol/, usado no tema Boteco do Zé): recortado de uma foto de
+um baralho Fournier, de Cantabrucu, no Wikimedia Commons, sob CC0 (domínio público).
+Veja espanhol/LICENSE.txt.
+
+Baralho de Natal (pasta natal/, usado no tema Natal): frentes e verso desenhados para este
+projeto, em SVG, pelo gerador tools/natal/baralho.mjs (rode de novo para recriar as cartas).

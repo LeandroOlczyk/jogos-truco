@@ -1,15 +1,21 @@
 Baralho espanhol (usado no tema Boteco do Zé)
 
-Frentes das cartas: recortadas de "Baraja española completa.png", de Basquetteur,
-no Wikimedia Commons:
-https://commons.wikimedia.org/wiki/File:Baraja_espa%C3%B1ola_completa.png
+Frentes das cartas: recortadas da foto "Spanish deck Fournier.jpg", de Cantabrucu, no
+Wikimedia Commons, um baralho espanhol Fournier de verdade (o padrão castelhano, desenhado
+por Augusto Rius em 1889 para Heraclio Fournier):
+https://commons.wikimedia.org/wiki/File:Spanish_deck_Fournier.jpg
 
-Licença: Creative Commons Atribuição-CompartilhaIgual 3.0 (CC BY-SA 3.0)
-https://creativecommons.org/licenses/by-sa/3.0/deed.pt_BR
+Licença da foto: CC0 1.0 (domínio público, sem obrigação de crédito; fica o agradecimento).
+https://creativecommons.org/publicdomain/zero/1.0/deed.pt_BR
 
-Alterações feitas para este projeto: a folha original foi cortada em cartas
-separadas (208 × 319 px), só as 40 usadas no truco (1 a 7, sota, cavalo e rei),
-e convertida para WebP. Estas imagens continuam sob a mesma licença CC BY-SA 3.0:
-quem as reutilizar precisa dar o crédito acima e manter a licença.
+Alterações feitas para este projeto: cada carta foi recortada da foto e endireitada,
+a iluminação e o tom azulado da foto foram corrigidos, os cantos ficaram transparentes e
+foram apagados os textos de propaganda de algumas cartas de número (4 de ouros, 2, 4 e 5 de
+espadas, 4 de copas e 2 de bastos). Só as 40 cartas do truco (1 a 7, sota, cavalo e rei),
+em WebP de 240 × 377 px.
 
-Verso (verso.svg): desenhado para este projeto; também fica sob CC BY-SA 3.0.
+ATENÇÃO: o ás de ouros mantém a faixa "Heraclio Fournier" e a placa "Vitoria", que são a
+marca do fabricante. Num projeto de estudos rodando no seu computador não há problema;
+antes de publicar o jogo, vale apagar essa marca ou trocar o ás.
+
+Verso (verso.svg): desenhado para este projeto, no estilo dos versos clássicos, sem marca.

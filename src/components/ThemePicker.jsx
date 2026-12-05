@@ -24,7 +24,7 @@ export default function ThemePicker({ theme, onChange }) {
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
       >
-        🎨 Tema: {getTheme(theme).name}
+        🎨 <span className="theme-label">Tema: </span>{getTheme(theme).name}
       </button>
       {open && (
         <ul className="theme-list" role="listbox" aria-label="Tema da mesa">

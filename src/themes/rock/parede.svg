@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64">
+  <!-- Motorcycle Club: parede de tijolos (ladrilho que se repete no fundo). Desenhado para este projeto. -->
+  <defs>
+    <filter id="aspero" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <rect width="120" height="64" fill="#1b1310"/>
+  <g><rect x="1.2" y="1.2" width="57.5" height="29.5" rx="1.5" fill="#4f2216"/><rect x="1.2" y="1.2" width="57.5" height="3" fill="#fff" opacity=".05"/><rect x="61.2" y="1.2" width="57.5" height="29.5" rx="1.5" fill="#552519"/><rect x="61.2" y="1.2" width="57.5" height="3" fill="#fff" opacity=".05"/><rect x="-28.8" y="33.2" width="57.5" height="29.5" rx="1.5" fill="#5a2a1c"/><rect x="-28.8" y="33.2" width="57.5" height="3" fill="#fff" opacity=".05"/><rect x="31.2" y="33.2" width="57.5" height="29.5" rx="1.5" fill="#4a2018"/><rect x="31.2" y="33.2" width="57.5" height="3" fill="#fff" opacity=".05"/><rect x="91.2" y="33.2" width="57.5" height="29.5" rx="1.5" fill="#3e1a14"/><rect x="91.2" y="33.2" width="57.5" height="3" fill="#fff" opacity=".05"/></g>
+  <rect width="120" height="64" fill="#000" filter="url(#aspero)" opacity=".55"/>
+</svg>

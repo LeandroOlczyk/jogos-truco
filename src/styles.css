@@ -16,7 +16,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   font-family: system-ui, sans-serif;
   color: #f5f5f0;
   background-color: #1b1b1b;
@@ -32,18 +32,36 @@ button {
    --------------------------------------------------------------------------- */
 
 .game {
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--gap);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
   gap: 24px;
   align-items: start;
+  /* espaçamento geral: encolhe junto com a altura da janela */
+  --gap: clamp(6px, 1.6dvh, 16px);
 }
 
 /* A mesa é uma grade com um lugar de cada lado e o centro no meio.
    No 1 contra 1 as colunas da esquerda e da direita ficam vazias (e somem). */
 .board {
+  /* Tamanho das cartas. A mesa precisa caber inteira na altura da janela (100dvh), então
+     a largura da carta sai de uma conta: (altura da janela - o que não é carta) ÷ quantas
+     "cartas" cabem empilhadas na vertical. clamp() põe um mínimo e um máximo.
+     Todo o resto (cartas pequenas, monte, espaços) é proporcional a --card-w. */
+  --card-w: clamp(40px, calc((100dvh - var(--fixed-h)) / var(--stack)), 120px);
+  --fixed-h: calc(170px + 17dvh); /* nomes, botões, bordas e espaços (medido com o Playwright) */
+  /* Quantas larguras de carta a mesa ocupa na vertical. A conta parte de "quantas ALTURAS
+     de carta" (3.473) e divide pela proporção do baralho: assim um baralho mais estreito e
+     alto (o espanhol) ganha cartas um pouco menores e a mesa continua cabendo na janela.
+     No baralho comum (240 / 349) isso dá 5.05. */
+  --stack: calc(3.473 / (var(--card-ratio)));
+  --card-h: calc(var(--card-w) / (var(--card-ratio)));
+  --card-top: calc(var(--card-w) * 0.8); /* quem está na sua frente */
+  --card-small: calc(var(--card-w) * 0.7); /* vira e cartas jogadas */
+  --card-side: calc(var(--card-w) * 0.62); /* jogadores dos lados (cartas deitadas) */
+
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -51,16 +69,21 @@ button {
     'left    table   right'
     '.       bottom  .'
     'actions actions actions';
-  gap: 12px 8px;
+  gap: var(--gap) 8px;
   align-items: center;
-  padding: 22px 18px;
-  border: 12px solid #2b1a10;
+  padding: var(--gap) 18px;
+  border: clamp(6px, 1.2dvh, 12px) solid #2b1a10;
   border-radius: 28px;
+  position: relative; /* o letreiro de fim de partida cobre a mesa inteira */
+}
+/* Com 4 jogadores a mesa tem uma fileira a mais (as cartas jogadas pelos dos lados) */
+.board.players-4 {
+  --stack: calc(4.195 / (var(--card-ratio))); /* 6.1 no baralho comum */
 }
 
 .sidebar {
   position: sticky; /* acompanha a rolagem da página */
-  top: 16px;
+  top: var(--gap);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -74,7 +97,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: clamp(3px, 0.8dvh, 8px);
 }
 .seat-top {
   grid-area: top;
@@ -109,25 +132,26 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 14px;
-  min-height: 132px;
+  gap: calc(var(--card-w) * 0.16);
+  min-height: calc(var(--card-h) + 4px); /* não encolhe quando as cartas acabam */
 }
 
 /* Cartas de quem está na sua frente: sobrepostas, abertas em leque */
 .seat-top .hand {
   gap: 0;
-  min-height: 112px;
+  min-height: calc(var(--card-h) * 0.8 + var(--card-w) * 0.12);
 }
 .seat-top .card {
-  margin: 0 -10px;
+  width: var(--card-top);
+  margin: 0 calc(var(--card-w) * -0.11);
 }
 .seat-top .card:first-child:not(:last-child) {
   rotate: -8deg;
-  margin-top: 12px;
+  margin-top: calc(var(--card-w) * 0.12);
 }
 .seat-top .card:last-child:not(:first-child) {
   rotate: 8deg;
-  margin-top: 12px;
+  margin-top: calc(var(--card-w) * 0.12);
 }
 
 /* Jogadores dos lados: cartas deitadas, empilhadas na vertical */
@@ -136,13 +160,13 @@ button {
   flex-direction: column;
   gap: 0;
   min-height: 0;
-  min-width: 84px;
+  min-width: calc(var(--card-side) * 1.55); /* a carta deitada ocupa a altura dela na horizontal */
 }
 .seat-left .card,
 .seat-right .card {
-  width: 54px;
+  width: var(--card-side);
   rotate: 90deg;
-  margin: -16px 0;
+  margin: calc(var(--card-side) * -0.3) 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -252,7 +276,7 @@ button {
 
 .card {
   display: block;
-  width: 88px;
+  width: var(--card-w);
   aspect-ratio: var(--card-ratio);
   padding: 0;
   border: none;
@@ -267,7 +291,7 @@ button {
   user-select: none;
 }
 .card.small {
-  width: 62px;
+  width: var(--card-small);
 }
 /* A manilha ganha um brilho dourado em volta */
 .card.manilha {
@@ -299,16 +323,16 @@ button.card:disabled img {
     'deck top    .'
     'left mid    right'
     '.    bottom .';
-  gap: 10px 18px;
+  gap: calc(var(--gap) * 0.6) 18px;
   align-items: center;
   justify-items: center;
-  min-height: 320px;
-  padding: 10px;
+  min-height: calc(var(--card-h) * 1.5 + 50px);
+  padding: calc(var(--gap) * 0.6);
   border-radius: 18px;
 }
 
 .slot {
-  width: 62px;
+  width: var(--card-small);
   aspect-ratio: var(--card-ratio);
   border: 2px dashed rgb(255 255 255 / 18%);
   border-radius: 6px;
@@ -357,7 +381,7 @@ button.card:disabled img {
 }
 .pile {
   position: relative;
-  width: 54px;
+  width: calc(var(--card-w) * 0.6);
   aspect-ratio: var(--card-ratio);
 }
 .pile .card {
@@ -502,7 +526,7 @@ button.card:disabled img {
   grid-area: actions;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: calc(var(--gap) * 0.7) 10px;
   justify-content: center;
   align-items: center;
 }
@@ -510,10 +534,25 @@ button.card:disabled img {
   width: 100%;
   margin: 0;
   text-align: center;
-  font-size: 1.1rem;
+  font-size: clamp(0.9rem, 2dvh, 1.1rem);
+}
+/* explica por que o botão de pedir está bloqueado */
+.hint {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+/* mão de onze e escurinha: regra que vale a mão inteira, então o aviso aparece mais */
+.hint.rule {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: 1;
 }
 .actions button {
-  padding: 10px 20px;
+  padding: clamp(5px, 1.1dvh, 10px) 20px;
   border: none;
   border-radius: 6px;
   background: var(--accent);
@@ -598,12 +637,22 @@ button.card:disabled img {
   flex-direction: column;
   gap: 10px;
 }
-.scoreboard-title {
+.scoreboard-title,
+.series-title {
   margin: 6px 0 0;
   font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.8;
+}
+.scoreboard-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.scoreboard-game {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
 }
 .score {
   flex: 1;
@@ -618,18 +667,334 @@ button.card:disabled img {
   font-size: 2rem;
   font-weight: 700;
 }
-.score.meta {
-  justify-content: center;
-  font-size: 0.9rem;
-  opacity: 0.85;
+/* o número pula e brilha quando o placar muda (veja a `key` em Scoreboard.jsx) */
+.score-points.bump {
+  animation: score-bump 700ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes score-bump {
+  from {
+    scale: 1.7;
+    color: var(--accent);
+  }
 }
 
-/* Objetos do tema (copos, cinzeiro, fichas...) */
-.props {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
+/* ---------------------------------------------------------------------------
+   Melhor de 3: um copo de cerveja por partida, logo abaixo do placar
+   --------------------------------------------------------------------------- */
+
+.series {
+  padding: 8px 8px 6px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+}
+.series-title {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.glasses {
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.glass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.glass svg {
+  width: clamp(28px, 6dvh, 50px);
+  aspect-ratio: 40 / 56;
+  transform-origin: 50% 90%;
+}
+.glass.current svg {
+  filter: drop-shadow(0 0 5px var(--accent));
+}
+/* Cheio: a cerveja está no lugar. Bebido: ela desce 44 unidades, para baixo do fundo do copo
+   (o clipPath esconde), e as marcas de espuma aparecem na parede do vidro. */
+.glass .beer {
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.7, 0.4) 0.35s;
+}
+.glass.drunk .beer {
+  transform: translateY(44px);
+}
+.glass .lacing {
+  opacity: 0;
+  transition: opacity 0.6s 1.2s;
+}
+.glass.drunk .lacing {
+  opacity: 1;
+}
+/* o gole: o copo inclina enquanto esvazia e volta para a mesa */
+.glass.drunk svg {
+  animation: glass-drink 1.8s ease-in-out;
+}
+@keyframes glass-drink {
+  15% {
+    rotate: -8deg;
+    translate: 0 -4px;
+  }
+  35%,
+  75% {
+    rotate: -24deg;
+    translate: -2px -8px;
+  }
+}
+.glass-label {
+  max-width: 64px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+.glass.drunk .glass-label {
+  font-weight: 700;
+  opacity: 1;
+}
+.glass.won .glass-label {
+  color: #7be39a;
+}
+.glass.lost .glass-label {
+  color: #ff8a8a;
+}
+
+/* ---------------------------------------------------------------------------
+   Fim de partida: letreiro no meio da mesa (e confete para o campeão)
+   --------------------------------------------------------------------------- */
+
+.game-over {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: radial-gradient(rgb(0 0 0 / 35%), rgb(0 0 0 / 70%));
+  animation: game-over-fade 400ms ease-out;
+  pointer-events: none; /* deixa clicar no botão de "Próxima partida" */
+}
+/* os botões ficam acima do véu escuro */
+.actions {
+  position: relative;
+  z-index: 21;
+}
+.game-over-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 90%;
+  padding: clamp(14px, 3dvh, 28px) clamp(18px, 4vw, 44px);
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: rgb(15 10 8 / 88%);
+  box-shadow:
+    0 0 0 6px rgb(0 0 0 / 35%),
+    0 0 40px color-mix(in srgb, var(--accent) 45%, transparent);
+  text-align: center;
+  animation: game-over-pop 650ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.game-over-kicker {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+.game-over-title {
+  font-family: var(--title-font);
+  font-size: clamp(1.5rem, 5dvh, 2.6rem);
+  line-height: 1.1;
+  color: var(--accent);
+  text-shadow: 0 3px 12px rgb(0 0 0 / 70%);
+}
+.game-over.lost .game-over-title {
+  color: #ff8a8a;
+}
+.game-over-score {
+  font-size: clamp(1.2rem, 3.5dvh, 1.8rem);
+  font-weight: 700;
+}
+.game-over.champion .game-over-title {
+  font-size: clamp(1.8rem, 7dvh, 3.4rem);
+}
+.game-over.champion.won .game-over-card {
+  animation:
+    game-over-pop 650ms cubic-bezier(0.2, 1.6, 0.4, 1),
+    champion-glow 1.6s ease-in-out 650ms infinite alternate;
+}
+@keyframes game-over-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes game-over-pop {
+  from {
+    scale: 0.2;
+    rotate: -10deg;
+    opacity: 0;
+  }
+}
+@keyframes champion-glow {
+  to {
+    box-shadow:
+      0 0 0 6px rgb(0 0 0 / 35%),
+      0 0 70px var(--accent);
+  }
+}
+
+.confetti {
+  position: absolute; /* fora da grade do letreiro, cobrindo a mesa toda */
+  inset: 0;
+}
+.confetti span {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  background: hsl(var(--hue) 90% 60%);
+  animation: confetti-fall 3.2s linear var(--delay) infinite;
+}
+@keyframes confetti-fall {
+  to {
+    translate: 30px calc(100dvh + 24px);
+    rotate: var(--spin);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-points.bump,
+  .glass.drunk svg,
+  .game-over,
+  .game-over-card {
+    animation: none !important;
+  }
+  .glass .beer,
+  .glass .lacing {
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Fim da mão: frase no meio da mesa (HandMessage.jsx)
+   --------------------------------------------------------------------------- */
+
+/* No fim da mão não há texto nem botão, mas o lugar deles continua reservado */
+.actions.placeholder {
+  visibility: hidden;
+}
+
+/* Um filho com position: absolute dentro de uma grade pode usar a própria área da grade
+   como referência: com grid-area: table e inset: 0, a frase cobre só o centro da mesa. */
+.hand-message {
+  position: absolute;
+  grid-area: table;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
   pointer-events: none;
+}
+.hand-message strong {
+  max-width: 94%;
+  padding: 0.3em 0.9em;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  background: rgb(15 10 8 / 85%);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 55%);
+  font-family: var(--title-font);
+  font-size: clamp(1.3rem, 4.6dvh, 2.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 3px 10px rgb(0 0 0 / 70%);
+  /* --duration e --delay vêm do HandMessage.jsx (que lê os tempos de animation.js) */
+  animation: hand-message-win var(--duration) ease-out var(--delay) both;
+}
+/* cores fixas (as mesmas dos copos), e não a do tema: se o destaque do tema fosse vermelho,
+   a vitória ficaria com cara de derrota */
+.hand-message.vitoria strong {
+  color: #7be39a;
+}
+.hand-message.derrota strong {
+  color: #ff8a8a;
+  animation-name: hand-message-lost;
+}
+.hand-message.empate strong {
+  color: #f1f1f1;
+}
+/* Vitória: a frase "explode" na mesa, fica e sobe sumindo */
+@keyframes hand-message-win {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -8deg;
+  }
+  12% {
+    opacity: 1;
+    scale: 1.12;
+    rotate: 3deg;
+  }
+  20% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+}
+/* Derrota: a frase cai, balança como quem tira sarro e afunda sumindo */
+@keyframes hand-message-lost {
+  0% {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+  12% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  18% {
+    rotate: -4deg;
+  }
+  24% {
+    rotate: 3deg;
+  }
+  30% {
+    rotate: -1.5deg;
+  }
+  36% {
+    rotate: 0deg;
+  }
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand-message strong {
+    animation: none;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -713,18 +1078,79 @@ button.card:disabled img {
   .game {
     grid-template-columns: 1fr;
   }
+  /* menu e tema numa linha, placar na de baixo */
   .sidebar {
     order: -1;
     position: static;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
   }
-  .scoreboard {
-    flex-direction: row;
+  /* os copos vão para a primeira linha, ao lado do menu e do tema */
+  .series {
+    grid-row: 1;
+    grid-column: 3;
+    margin: 0;
+    padding: 2px 6px;
   }
-  .scoreboard-title,
-  .props {
+  .glasses {
+    gap: 4px;
+  }
+  .glass svg {
+    width: 22px;
+  }
+  .series-title,
+  .glass-label {
     display: none;
   }
+  /* sem o nome embaixo, quem ganhou aparece pela cor do brilho do copo */
+  .glass.won svg {
+    filter: drop-shadow(0 0 4px #7be39a);
+  }
+  .glass.lost svg {
+    filter: drop-shadow(0 0 4px #ff8a8a);
+  }
+  .scoreboard {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 6px;
+  }
+  .score {
+    padding: 4px;
+  }
+  .score-points {
+    font-size: 1.4rem;
+  }
+  .scoreboard-title,
+  .theme-label {
+    display: none;
+  }
+  .theme-picker .tool {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* aqui a largura também limita: as 3 cartas da sua mão precisam caber lado a lado */
   .board {
-    padding: 16px 8px;
+    --fixed-h: 440px; /* + o placar, que fica em cima da mesa */
+    --card-w: clamp(36px, min(calc((100dvh - var(--fixed-h)) / var(--stack)), 24vw), 96px);
+    padding: var(--gap) 8px;
+  }
+  .board.players-4 {
+    --card-w: clamp(32px, min(calc((100dvh - var(--fixed-h)) / var(--stack)), 14vw), 90px);
+  }
+}
+
+/* Janelas baixas: placar mais compacto */
+@media (max-height: 700px) {
+  .score {
+    padding: 4px;
+  }
+  .score-points {
+    font-size: 1.5rem;
+  }
+  .scoreboard-title {
+    display: none;
   }
 }

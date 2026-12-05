@@ -1,32 +1,32 @@
 import { useEffect, useState } from 'react';
 import { CARD_SETS } from '../cardSets.js';
-import vegasProps from './vegas/acessorios.svg';
-import rockProps from './rock/acessorios.svg';
-import botecoProps from './boteco/acessorios.svg';
 
-// Cada tema muda o fundo, a mesa, os objetos ao lado do placar e o baralho.
+// Cada tema muda o fundo, a mesa e o baralho.
 // As cores e superfícies ficam em themes.css; os desenhos, nas pastas de cada tema.
 export const THEMES = [
   {
     id: 'vegas',
     name: 'Vegas Cassino',
-    description: 'Feltro verde clássico, fichas de pôquer e whisky',
-    props: vegasProps,
+    description: 'Feltro verde clássico de cassino',
     cards: CARD_SETS.classico,
   },
   {
     id: 'rock',
-    name: 'Rock Bar',
-    description: 'Mesa preta com caveira, cerveja e punk rock',
-    props: rockProps,
+    name: 'Motorcycle Club',
+    description: 'Garagem de motoclube: couro, chapa de aço e neon',
     cards: CARD_SETS.dourado, // baralho preto com dourado
   },
   {
     id: 'boteco',
     name: 'Boteco do Zé',
-    description: 'Mesa de madeira manchada, cinzeiro sujo e cigarro aceso',
-    props: botecoProps,
+    description: 'Mesa de madeira manchada e baralho espanhol',
     cards: CARD_SETS.espanhol, // baralho espanhol: oros, copas, espadas e bastos
+  },
+  {
+    id: 'natal',
+    name: 'Natal',
+    description: 'Veludo vermelho, neve caindo e baralho natalino',
+    cards: CARD_SETS.natal, // Papai Noel, Mamãe Noel e quebra-nozes; verso com árvore
   },
 ];
 

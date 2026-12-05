@@ -2,11 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAskTruco,
+  canRun,
   createGame,
   gameReducer,
   isAwaitingResponse,
   NOBODY,
   resolveHand,
+  seriesWinner,
+  seriesWins,
   TIE,
 } from './game.js';
 
@@ -264,4 +267,94 @@ test('NEW_GAME mantém o número de jogadores e continua a contagem de mãos', (
   assert.equal(fresh.players, 4);
   assert.equal(fresh.handNumber, state.handNumber + 1);
   assert.deepEqual(fresh.score, [0, 0]);
+});
+
+// ---------------------------------------------------------------------------
+// Melhor de 3
+// ---------------------------------------------------------------------------
+
+// Faz a dupla 0 ganhar a mão atual partindo de 11 pontos (fecha a partida).
+const winGame = (state) => {
+  state = { ...state, ...strongVsWeak(), series: state.series, handNumber: state.handNumber, score: [11, 0] };
+  state = play(play(state, 0), 1);
+  return play(play(state, 0), 1);
+};
+const anyDeck = () => strongVsWeak().hands.flat().concat(card('7', 'ouros'));
+
+test('ao chegar em 12, a partida vencida entra na série', () => {
+  const state = winGame(strongVsWeak());
+  assert.equal(state.phase, 'gameOver');
+  assert.deepEqual(state.series.games, [0]);
+  assert.deepEqual(seriesWins(state.series), [1, 0]);
+  assert.equal(seriesWinner(state), null);
+  assert.deepEqual(state.log.at(-1), { type: 'game', team: 0 });
+});
+
+test('NEXT_GAME zera o placar, mantém a série e passa o "pé" adiante', () => {
+  const over = winGame(strongVsWeak());
+  const next = gameReducer(over, { type: 'NEXT_GAME', deck: anyDeck() });
+  assert.equal(next.phase, 'playing');
+  assert.deepEqual(next.score, [0, 0]);
+  assert.deepEqual(next.series.games, [0]);
+  assert.equal(next.handStarter, 1);
+});
+
+test('NEXT_GAME só funciona quando uma partida acabou', () => {
+  const state = strongVsWeak();
+  assert.equal(gameReducer(state, { type: 'NEXT_GAME', deck: anyDeck() }), state);
+});
+
+test('quem vence 2 partidas leva a série', () => {
+  let state = winGame(strongVsWeak());
+  state = gameReducer(state, { type: 'NEXT_GAME', deck: anyDeck() });
+  state = winGame(state);
+  assert.deepEqual(state.series.games, [0, 0]);
+  assert.equal(seriesWinner(state), 0);
+  assert.deepEqual(state.log.slice(-2), [
+    { type: 'game', team: 0 },
+    { type: 'series', team: 0 },
+  ]);
+  // série encerrada: não há próxima partida; NEW_GAME começa uma série nova
+  assert.equal(gameReducer(state, { type: 'NEXT_GAME', deck: anyDeck() }), state);
+  const fresh = gameReducer(state, { type: 'NEW_GAME', deck: anyDeck() });
+  assert.deepEqual(fresh.series.games, []);
+  assert.deepEqual(fresh.score, [0, 0]);
+});
+
+// ---------------------------------------------------------------------------
+// Mão de onze e escurinha
+// ---------------------------------------------------------------------------
+
+// Distribui uma mão nova com o placar escolhido (o NEXT_HAND só vale depois de uma mão terminada).
+// Com anyDeck(), o jogador 0 tem zap, 3 e 4; o jogador 1 tem K, A e 5, e é ele quem começa.
+const dealAt = (score) => gameReducer({ ...strongVsWeak(), score, phase: 'handOver' }, { type: 'NEXT_HAND', deck: anyDeck() });
+
+test('mão de onze: com alguém em 11 pontos, ninguém pode pedir truco', () => {
+  const minha = dealAt([11, 9]);
+  assert.equal(minha.turn, 1);
+  assert.equal(minha.escurinha, false);
+  assert.equal(canAskTruco(minha, 1), false);
+  assert.equal(act(minha, 'ASK_TRUCO', 1), minha); // o pedido é ignorado
+  assert.equal(canAskTruco(dealAt([9, 11]), 1), false); // o 11 do outro lado também bloqueia
+  assert.equal(canAskTruco(dealAt([10, 9]), 1), true); // com 10, o truco volta
+});
+
+test('escurinha só no 11 a 11', () => {
+  assert.equal(dealAt([11, 10]).escurinha, false);
+  assert.equal(dealAt([11, 11]).escurinha, true);
+  assert.equal(strongVsWeak().escurinha, false);
+});
+
+test('escurinha: sem truco, sem correr, e quem ganhar a mão leva a partida', () => {
+  let state = dealAt([11, 11]);
+  assert.equal(canAskTruco(state, 1), false);
+  assert.equal(canRun(state, 1), false);
+  assert.equal(act(state, 'RUN', 1), state);
+  state = play(state, 1); // K
+  state = play(state, 0); // zap: o jogador 0 ganha a rodada
+  state = play(state, 0); // 3
+  state = play(state, 1); // A
+  assert.equal(state.phase, 'gameOver');
+  assert.deepEqual(state.score, [12, 11]);
+  assert.equal(state.escurinha, true); // continua marcada até a próxima distribuição
 });

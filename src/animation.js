@@ -9,6 +9,11 @@ const CARD_FLIGHT_MS = 450; // duração do voo de cada carta (igual ao "deal-in
 export const COLLECT_MS = reduceMotion ? 0 : 800; // tempo para recolher tudo
 export const DEFAULT_DEAL_MS = 3000; // usado se o som ainda não tiver carregado
 
+// Frase do fim da mão (HandMessage.jsx): espera a última carta pousar na mesa,
+// fica 2 segundos na tela e então as cartas são recolhidas para a próxima mão.
+export const HAND_MESSAGE_DELAY_MS = reduceMotion ? 0 : 400;
+export const HAND_MESSAGE_MS = 2000;
+
 // Ordem da distribuição: uma carta para cada jogador por vez, começando por quem é "mão".
 function dealOrder(cardIndex, player, starter, players) {
   return cardIndex * players + ((player - starter + players) % players);

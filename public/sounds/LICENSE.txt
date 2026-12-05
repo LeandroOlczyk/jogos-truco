@@ -1,5 +1,6 @@
-Sons usados no jogo. Todos com licença CC0 (domínio público: uso livre, sem
-obrigação de crédito; mesmo assim, fica o agradecimento aos autores).
+Sons usados no jogo. Quase todos com licença CC0 (domínio público: uso livre, sem
+obrigação de crédito; mesmo assim, fica o agradecimento aos autores). A exceção é o
+grito de truco (veja o fim deste arquivo).
 
 Cartas, fichas e dados (card-*, chips-*):
   "Casino Audio", de Kenney (kenney.nl) — veja LICENSE-kenney.txt.
@@ -15,5 +16,13 @@ a partir de várias gravações CC0:
       https://opengameart.org/content/fantasy-accessory-sfx-library
   - "Casino Audio", de Kenney: dados e fichas pulando na mesa
 
-As vozes dos gritos de truco não são gravações: quem fala é a voz do próprio
-navegador (Web Speech API).
+Brinde (brinde.ogg): o "tim-tim" dos copos foi sintetizado para este projeto (sem
+gravação de terceiros), com um pouco de "vials-glass-rattle", do pacote de Vehicle acima.
+
+Grito de truco (voz-truco.ogg): recortado (só o trecho do grito), normalizado e
+convertido para OGG a partir de "TRUCOOOOOOOOOOOO", enviado ao Myinstants por iselect:
+  https://www.myinstants.com/pt/instant/trucoooooooooooo-12574/
+ATENÇÃO: este é o único som SEM licença livre conhecida. O Myinstants não informa quem
+gravou nem sob qual licença. Ele está aqui, a pedido, só para um projeto de estudos rodando
+no seu computador. Antes de publicar o jogo, troque por uma gravação sua (veja VOICES em
+src/sound/sounds.js) ou peça permissão ao autor.

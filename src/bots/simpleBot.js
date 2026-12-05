@@ -11,6 +11,7 @@ import {
 } from '../engine/game.js';
 
 const MAX_STRENGTH = 13; // zap
+const STRONG = 8; // a partir do 2 (2, 3 e as manilhas): veja cardStrength em cards.js
 
 // Nota de 0 a 1 para a confiança do bot na mão atual.
 function confidence(state, me) {
@@ -23,18 +24,37 @@ function confidence(state, me) {
   return average + tricksWon * 0.2;
 }
 
+// Quantas "cartas fortes" o bot tem: 2, 3 e manilhas na mão, mais as rodadas que a
+// dupla dele já ganhou nesta mão (uma rodada ganha vale como uma carta forte garantida).
+export function strongCards(state, me) {
+  const inHand = state.hands[me].filter((card) => cardStrength(card, state.vira) >= STRONG).length;
+  const tricksWon = state.tricks.filter((trick) => trick.winner === teamOf(me)).length;
+  return inHand + tricksWon;
+}
+
 // Devolve a ação que o bot quer fazer agora, ou null se não for a vez dele.
 export function decideBotAction(state, me, random = Math.random) {
+  const strong = strongCards(state, me);
+
   if (isAwaitingResponse(state, me)) {
-    const conf = confidence(state, me);
-    if (conf > 0.8 && canRaise(state, me)) return { type: 'RAISE', player: me };
-    if (conf > 0.5 || random() < 0.2) return { type: 'ACCEPT', player: me };
+    // Confiante em duas cartas: aumenta (truco → seis → nove → doze).
+    // De vez em quando só aceita, para não ficar previsível.
+    if (strong >= 2 && canRaise(state, me) && random() < 0.85) return { type: 'RAISE', player: me };
+    if (strong >= 1 || confidence(state, me) > 0.5 || random() < 0.2) return { type: 'ACCEPT', player: me };
     return { type: 'RUN', player: me };
   }
 
   if (!canPlayCard(state, me)) return null;
 
-  if (canAskTruco(state, me) && confidence(state, me) > 0.7 && random() < 0.5) {
+  // Escurinha: as cartas estão viradas e o bot também não sabe o que tem na mão.
+  // Joga uma qualquer, no escuro, sem olhar a força (a mesa só mostra depois de jogada).
+  if (state.escurinha) {
+    return { type: 'PLAY_CARD', player: me, cardIndex: Math.floor(random() * state.hands[me].length) };
+  }
+
+  // Na própria vez: pede truco (ou seis, nove...) quando está confiante em duas cartas,
+  // e às vezes blefa com uma só.
+  if (canAskTruco(state, me) && random() < (strong >= 2 ? 0.7 : strong === 1 ? 0.12 : 0)) {
     return { type: 'ASK_TRUCO', player: me };
   }
 

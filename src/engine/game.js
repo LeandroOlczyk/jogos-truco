@@ -12,6 +12,9 @@
 import { cardStrength } from './cards.js';
 
 export const WINNING_SCORE = 12;
+// Uma série é "melhor de 3": quem vencer 2 partidas de 12 pontos leva.
+export const SERIES_GAMES = 3;
+export const GAMES_TO_WIN = 2;
 export const TIE = 'tie'; // rodada empatada ("cangou")
 export const NOBODY = 'nobody'; // mão em que ninguém pontua
 export const PLAYER_COUNTS = [2, 4];
@@ -40,12 +43,31 @@ export function createGame(deck, players = 2) {
 
 // `handNumber` só cresce, mesmo entre partidas: a tela usa esse número para
 // saber que as cartas são novas e precisam ser distribuídas com animação.
-function startGame(deck, players, handNumber) {
+// `series.games` guarda quem venceu cada partida já terminada: [0, 1] = 1 a 1.
+function startGame(deck, players, handNumber, series = { games: [] }) {
   if (!PLAYER_COUNTS.includes(players)) {
     throw new Error(`Número de jogadores inválido: ${players}`);
   }
-  return dealHand({ players, score: [0, 0], handNumber, log: [] }, deck, 0);
+  // Cada partida começa por um jogador diferente (o "pé" passa adiante).
+  const starter = series.games.length % players;
+  return dealHand({ players, score: [0, 0], handNumber, series, log: [] }, deck, starter);
 }
+
+// Quantas partidas cada dupla venceu na série: [dupla 0, dupla 1].
+export function seriesWins(series) {
+  return [0, 1].map((team) => series.games.filter((winner) => winner === team).length);
+}
+
+// A dupla que já venceu a série (2 partidas), ou null se ela ainda não acabou.
+export function seriesWinner(state) {
+  const wins = seriesWins(state.series);
+  const team = wins.findIndex((count) => count >= GAMES_TO_WIN);
+  return team === -1 ? null : team;
+}
+
+// Escurinha (ou "mão de ferro"): 11 a 11. As cartas vêm viradas para baixo, ninguém vê
+// as próprias cartas, não tem truco nem correr, e quem ganhar a mão leva a partida.
+const isElevenAll = (score) => score.every((points) => points === WINNING_SCORE - 1);
 
 // `deck` precisa vir embaralhado de fora, porque o reducer não pode ser aleatório.
 function dealHand(state, deck, starter) {
@@ -56,7 +78,7 @@ function dealHand(state, deck, starter) {
 
   return {
     ...state,
-    phase: 'playing', // 'playing' | 'handOver' | 'gameOver'
+    phase: 'playing', // 'playing' | 'handOver' | 'gameOver' (alguém chegou a 12)
     handNumber: state.handNumber + 1,
     handStarter: starter, // quem é "mão" (joga primeiro nesta mão)
     turn: starter,
@@ -68,6 +90,9 @@ function dealHand(state, deck, starter) {
     truco: null, // pedido pendente: { requestedBy, value }
     lastRaiseTeam: null, // a dupla que pediu por último não pode pedir de novo
     handWinner: null, // dupla que ganhou a mão
+    // Decidido na distribuição, e não lido do placar a toda hora: no fim da mão o placar muda,
+    // mas as cartas que sobraram na mão não podem virar (ou desvirar) por causa disso.
+    escurinha: isElevenAll(state.score),
     log: [...state.log, { type: 'deal', player: starter, vira }],
   };
 }
@@ -80,9 +105,16 @@ export function canPlayCard(state, player) {
   return state.phase === 'playing' && state.truco === null && state.turn === player;
 }
 
+// Mão de onze: uma dupla (ou as duas) está com 11, a 1 ponto de fechar a partida.
+// Nessa mão ninguém pode pedir truco.
+export function isMaoDeOnze(state) {
+  return state.score.some((points) => points === WINNING_SCORE - 1);
+}
+
 export function canAskTruco(state, player) {
   return (
     canPlayCard(state, player) &&
+    !isMaoDeOnze(state) &&
     nextValue(state.handValue) !== null &&
     state.lastRaiseTeam !== teamOf(player)
   );
@@ -98,8 +130,10 @@ export function isAwaitingResponse(state, player) {
 }
 
 // Correr vale tanto para responder a um pedido de truco quanto na sua vez de jogar
-// ("ir pro baralho", quando a mão está ruim).
+// ("ir pro baralho", quando a mão está ruim). Na escurinha não: ninguém sabe se a mão
+// é ruim, e correr no 11 a 11 seria entregar a partida.
 export function canRun(state, player) {
+  if (state.escurinha) return false;
   return isAwaitingResponse(state, player) || canPlayCard(state, player);
 }
 
@@ -145,6 +179,11 @@ export function gameReducer(state, action) {
     case 'NEXT_HAND':
       if (state.phase !== 'handOver') return state;
       return dealHand(state, action.deck, nextPlayer(state, state.handStarter));
+    // Próxima partida da série: o placar volta a zero, mas as partidas vencidas continuam.
+    case 'NEXT_GAME':
+      if (state.phase !== 'gameOver' || seriesWinner(state) !== null) return state;
+      return startGame(action.deck, state.players, state.handNumber, state.series);
+    // Série nova: zera tudo, inclusive as partidas vencidas.
     case 'NEW_GAME':
       return startGame(action.deck, action.players ?? state.players, state.handNumber);
     default:
@@ -202,11 +241,17 @@ function finishHand(state, team) {
   const gameOver = team !== NOBODY && score[team] >= WINNING_SCORE;
 
   const log = [...state.log, { type: 'hand', team, value: state.handValue }];
-  if (gameOver) log.push({ type: 'game', team });
+  let series = state.series;
+  if (gameOver) {
+    series = { games: [...series.games, team] };
+    log.push({ type: 'game', team });
+    if (seriesWins(series)[team] >= GAMES_TO_WIN) log.push({ type: 'series', team });
+  }
 
   return {
     ...state,
     score,
+    series,
     truco: null,
     handWinner: team,
     phase: gameOver ? 'gameOver' : 'handOver',

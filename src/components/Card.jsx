@@ -11,7 +11,7 @@ export const CardSetContext = createContext(CARD_SETS.classico);
 
 // As imagens ficam em public/cards/ (veja public/cards/LICENSE.txt).
 const backImage = (set) => `${set.folder}/verso.svg`;
-const cardImage = (set, card) => `${set.folder}/${card.rank}-${card.suit}.webp`;
+const cardImage = (set, card) => `${set.folder}/${card.rank}-${card.suit}.${set.ext ?? 'webp'}`;
 
 // Baixa todas as imagens de um baralho, para as cartas não "piscarem"
 // na primeira vez que aparecem na mesa.
