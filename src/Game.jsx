@@ -12,6 +12,7 @@ import Table from './components/Table.jsx';
 import ThemePicker from './components/ThemePicker.jsx';
 import { createDeck, shuffle } from './engine/cards.js';
 import {
+  canDecideEleven,
   canPlayCard,
   createGame,
   gameReducer,
@@ -118,7 +119,10 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
     return () => clearTimeout(timer);
   }, [handEnded]);
 
-  const isActive = (player) => state.phase === 'playing' && !state.truco && state.turn === player;
+  const isActive = (player) => canPlayCard(state, player);
+  // Mão de onze com a sua dupla em 11: a regra deixa olhar as cartas do parceiro antes de decidir.
+  // Elas aparecem depois de distribuídas e voltam a ficar viradas assim que você decide.
+  const showPartnerCards = canDecideEleven(state, HUMAN) && !dealing && !collecting;
 
   return (
     <div className="game">
@@ -134,7 +138,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
               name={names[player]}
               active={isActive(player)}
               shout={shoutOf(player)}
-              faceDown
+              faceDown={!(showPartnerCards && teamOf(player) === teamOf(HUMAN))}
             />
           ),
         )}
@@ -211,8 +215,11 @@ function handOutcome(winner, myTeam) {
 function nextBotAction(state) {
   for (let player = 0; player < state.players; player++) {
     if (player === HUMAN) continue;
-    // Quando a sua dupla precisa responder a um truco, quem decide é você, não o parceiro.
-    if (teamOf(player) === teamOf(HUMAN) && isAwaitingResponse(state, player)) continue;
+    // Quando a sua dupla precisa responder a um truco, ou decidir se joga a mão de onze,
+    // quem decide é você, não o parceiro.
+    if (teamOf(player) === teamOf(HUMAN) && (isAwaitingResponse(state, player) || canDecideEleven(state, player))) {
+      continue;
+    }
     const action = decideBotAction(state, player);
     if (action) return action;
   }
@@ -221,7 +228,7 @@ function nextBotAction(state) {
 
 // Quanto tempo o bot "pensa" antes de agir (a espera da distribuição já foi feita antes).
 function botDelay(state) {
-  if (state.truco) return ANSWER_TRUCO_DELAY_MS;
+  if (state.truco || state.decidingTeam !== null) return ANSWER_TRUCO_DELAY_MS;
   const trickJustEnded = state.table.length === 0 && state.tricks.length > 0;
   return trickJustEnded ? AFTER_TRICK_DELAY_MS : BOT_DELAY_MS;
 }

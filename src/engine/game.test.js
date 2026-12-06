@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAskTruco,
+  canDecideEleven,
+  canPlayCard,
   canRun,
   createGame,
   gameReducer,
@@ -357,4 +359,82 @@ test('escurinha: sem truco, sem correr, e quem ganhar a mão leva a partida', ()
   assert.equal(state.phase, 'gameOver');
   assert.deepEqual(state.score, [12, 11]);
   assert.equal(state.escurinha, true); // continua marcada até a próxima distribuição
+});
+
+test('mão de onze: só a dupla com 11 decide, e ninguém joga antes da decisão', () => {
+  const state = dealAt([11, 9]); // o jogador 1 é "mão", mas quem decide é o jogador 0
+  assert.equal(state.decidingTeam, 0);
+  assert.equal(canDecideEleven(state, 0), true);
+  assert.equal(canDecideEleven(state, 1), false);
+  assert.equal(canPlayCard(state, 1), false);
+  assert.equal(play(state, 1), state); // a primeira carta espera a decisão
+  assert.equal(canRun(state, 1), false); // o adversário não recusa nada
+  assert.equal(act(state, 'RUN', 1), state);
+  assert.equal(act(state, 'PLAY_ELEVEN', 1), state);
+  assert.equal(dealAt([9, 11]).decidingTeam, 1);
+  assert.equal(dealAt([10, 9]).decidingTeam, null);
+  assert.equal(dealAt([11, 11]).decidingTeam, null); // escurinha: ninguém decide
+});
+
+test('mão de onze: correr entrega 1 ponto e quem correu continua com 11', () => {
+  let state = act(dealAt([11, 4]), 'RUN', 0);
+  assert.equal(state.phase, 'handOver');
+  assert.equal(state.handWinner, 1);
+  assert.deepEqual(state.score, [11, 5]);
+  assert.equal(state.decidingTeam, null);
+  // Na próxima mão a dupla com 11 decide de novo.
+  state = gameReducer(state, { type: 'NEXT_HAND', deck: anyDeck() });
+  assert.equal(state.decidingTeam, 0);
+});
+
+test('mão de onze: correr com o adversário em 10 leva à escurinha', () => {
+  let state = act(dealAt([11, 10]), 'RUN', 0);
+  assert.deepEqual(state.score, [11, 11]);
+  state = gameReducer(state, { type: 'NEXT_HAND', deck: anyDeck() });
+  assert.equal(state.escurinha, true);
+  assert.equal(state.decidingTeam, null);
+});
+
+test('mão de onze: aceitou, a mão vale 3 e quem ganhar leva os 3', () => {
+  let state = act(dealAt([11, 4]), 'PLAY_ELEVEN', 0);
+  assert.equal(state.handValue, 3);
+  assert.equal(state.decidingTeam, null);
+  assert.deepEqual(state.log.at(-1), { type: 'eleven', player: 0, value: 3 });
+  assert.equal(canAskTruco(state, 1), false); // continua sem truco
+  state = play(state, 1); // K
+  state = play(state, 0); // zap
+  state = play(state, 0); // 3
+  state = play(state, 1); // A
+  assert.equal(state.phase, 'gameOver');
+  assert.deepEqual(state.score, [12, 4]);
+});
+
+test('mão de onze: aceitou e perdeu, o adversário ganha 3', () => {
+  // Aqui quem está com 11 é o jogador 1, que tem as cartas fracas.
+  let state = act(dealAt([4, 11]), 'PLAY_ELEVEN', 1);
+  state = play(state, 1); // K
+  state = play(state, 0); // zap
+  state = play(state, 0); // 3
+  state = play(state, 1); // A
+  assert.equal(state.phase, 'handOver');
+  assert.deepEqual(state.score, [7, 11]);
+});
+
+test('mão de onze: correr depois de aceitar entrega os 3 pontos', () => {
+  let state = act(dealAt([11, 4]), 'PLAY_ELEVEN', 0);
+  state = act(state, 'RUN', 1); // o jogador 1 é "mão" e vai pro baralho na vez dele
+  assert.equal(state.phase, 'gameOver');
+  assert.deepEqual(state.score, [12, 4]);
+});
+
+test('2x2: na mão de onze qualquer um da dupla com 11 decide', () => {
+  const deck = fourPlayers().hands.flat().concat(card('7', 'ouros'));
+  const state = gameReducer({ ...fourPlayers(), score: [3, 11], phase: 'handOver' }, { type: 'NEXT_HAND', deck });
+  assert.equal(state.decidingTeam, 1);
+  assert.equal(canDecideEleven(state, 1), true);
+  assert.equal(canDecideEleven(state, 3), true);
+  assert.equal(canDecideEleven(state, 0), false);
+  assert.equal(canDecideEleven(state, 2), false);
+  assert.equal(act(state, 'PLAY_ELEVEN', 3).handValue, 3);
+  assert.deepEqual(act(state, 'RUN', 3).score, [4, 11]);
 });

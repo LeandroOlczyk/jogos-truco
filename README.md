@@ -60,7 +60,7 @@ tools/natal/       gera o baralho de Natal em SVG: node tools/natal/baralho.mjs
 ```
 
 O motor (`engine/`) não sabe que o React existe. A tela só lê o estado e envia ações
-(`PLAY_CARD`, `ASK_TRUCO`, `ACCEPT`, `RAISE`, `RUN`, `NEXT_HAND`, `NEXT_GAME`, `NEW_GAME`).
+(`PLAY_CARD`, `ASK_TRUCO`, `ACCEPT`, `RAISE`, `RUN`, `PLAY_ELEVEN`, `NEXT_HAND`, `NEXT_GAME`, `NEW_GAME`).
 
 ## Regras implementadas
 
@@ -75,14 +75,17 @@ O motor (`engine/`) não sabe que o React existe. A tela só lê o estado e envi
 - Correr também na sua vez, sem pedido de truco ("ir pro baralho"), quando a mão está ruim.
 - Partida até 12 pontos, em melhor de 3 partidas (quem ganhar 2 leva). Quem começa a dar as
   cartas troca a cada partida.
-- Mão de onze: com alguém em 11 pontos, ninguém pode pedir truco (`isMaoDeOnze`).
+- Mão de onze: quando só uma dupla está com 11, ela olha as cartas e decide, antes da primeira
+  carta, se joga ou corre (`decidingTeam`). Jogando, a mão vale 3 para quem ganhar; correndo, o
+  adversário ganha 1 e quem correu continua com 11 (e decide de novo na próxima mão). Só a dupla
+  com 11 decide, e no 2 contra 2 ela vê as cartas do parceiro (os bots também: veja `decideEleven`
+  em `src/bots/simpleBot.js`). Ninguém pode pedir truco na mão de onze (`isMaoDeOnze`): o botão
+  fica bloqueado, então a punição de quem pede truco nessa mão nunca chega a acontecer.
 - Escurinha (mão de ferro): no 11 a 11 todas as cartas vêm viradas, inclusive as suas, e os
   bots também jogam no escuro. Não tem truco nem correr: quem ganhar a mão leva a partida.
 
 ## Ainda não implementado
 
-- Mão de onze completa: quem está com 11 olha as cartas e escolhe jogar (a mão vale 3) ou
-  correr (o adversário ganha 1). Por enquanto a mão de onze só bloqueia o truco.
 - Jogar carta coberta (encoberta)
 - Sinais entre parceiros no 2 contra 2
 

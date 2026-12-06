@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, gameReducer } from '../engine/game.js';
-import { decideBotAction, strongCards } from './simpleBot.js';
+import { decideBotAction, decideEleven, strongCards } from './simpleBot.js';
 
 const card = (rank, suit) => ({ rank, suit });
 const sempre = (n) => () => n; // "sorteio" fixo, para o teste não depender da sorte
@@ -50,4 +50,46 @@ test('na escurinha o bot joga no escuro: a carta sai do sorteio, não da força'
   // Na escurinha ele nem pede truco nem escolhe: o sorteio 0.99 pega a última carta (o 4).
   const escurinha = { ...normal, escurinha: true };
   assert.deepEqual(decideBotAction(escurinha, 0, sempre(0.99)), { type: 'PLAY_CARD', player: 0, cardIndex: 2 });
+});
+
+// Mão de onze com o bot (jogador 1) em 11. Vira = 7, manilha = Q.
+// O NEXT_HAND só vale depois de uma mão terminada, por isso o phase: 'handOver'.
+function maoDeOnze(botHand, score = [9, 11]) {
+  const deck = [[card('4', 'ouros'), card('5', 'ouros'), card('6', 'ouros')], botHand, card('7', 'copas')].flat();
+  return gameReducer({ ...createGame(deck), score, phase: 'handOver' }, { type: 'NEXT_HAND', deck });
+}
+
+test('mão de onze: o bot com duas cartas fortes joga, com a mão fraca corre', () => {
+  assert.deepEqual(decideBotAction(maoDeOnze(forte), 1, sempre(0.99)), { type: 'PLAY_ELEVEN', player: 1 });
+  assert.deepEqual(decideBotAction(maoDeOnze(fraca), 1, sempre(0.99)), { type: 'RUN', player: 1 });
+});
+
+test('mão de onze: com o adversário longe, o bot arrisca com uma carta forte só', () => {
+  const umaForte = [card('3', 'espadas'), card('5', 'copas'), card('6', 'paus')];
+  assert.equal(decideBotAction(maoDeOnze(umaForte, [9, 11]), 1, sempre(0.99)).type, 'RUN');
+  assert.equal(decideBotAction(maoDeOnze(umaForte, [5, 11]), 1, sempre(0.99)).type, 'PLAY_ELEVEN');
+});
+
+test('mão de onze: o adversário espera a decisão sem jogar', () => {
+  // O bot (1) é "mão", mas quem está com 11 é você (0): ele espera a sua decisão.
+  const state = maoDeOnze(forte, [11, 9]);
+  assert.equal(state.decidingTeam, 0);
+  assert.equal(decideBotAction(state, 1, sempre(0)), null);
+});
+
+test('2x2: na mão de onze o bot conta as cartas fortes do parceiro', () => {
+  // Bots 1 e 3 com 11. O bot 1 tem uma carta forte só; o parceiro (3) tem mais duas.
+  const nada = [card('4', 'paus'), card('5', 'paus'), card('6', 'paus')];
+  const hands = [
+    nada,
+    [card('3', 'espadas'), card('4', 'copas'), card('5', 'copas')],
+    nada.map((c) => ({ ...c, suit: 'ouros' })),
+    [card('Q', 'paus'), card('2', 'copas'), card('6', 'copas')],
+  ];
+  const deck = [...hands.flat(), card('7', 'copas')];
+  const state = gameReducer({ ...createGame(deck, 4), score: [9, 11], phase: 'handOver' }, { type: 'NEXT_HAND', deck });
+  assert.equal(decideEleven(state, 1, sempre(0.99)).type, 'PLAY_ELEVEN');
+  // Sem as cartas do parceiro, o mesmo bot correria.
+  const semParceiro = { ...state, hands: [hands[0], hands[1], hands[2], nada] };
+  assert.equal(decideEleven(semParceiro, 1, sempre(0.99)).type, 'RUN');
 });

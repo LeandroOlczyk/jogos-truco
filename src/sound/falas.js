@@ -1,4 +1,4 @@
-// O que cada jogador grita ao pedir truco, seis, nove ou doze (e ao aceitar).
+// O que cada jogador grita ao pedir truco, seis, nove ou doze (e ao aceitar, ou ao topar a mão de onze).
 // A fala aparece num balão ao lado de quem gritou; o som é a gravação do grito
 // (veja VOICES em sounds.js) junto com os murros na mesa.
 
@@ -40,6 +40,9 @@ export const FALAS = {
 };
 
 export const ACEITES = ['DESCE!!!', 'Desce que eu aguento!', 'Vem! Cai dentro!', 'Manda vir!!!', 'DESCE O PAU!!!'];
+
+// Quem está com 11 resolveu jogar a mão de onze (valendo 3).
+export const ONZE = ['Vou jogar! Vale 3!', 'Com essa mão eu não corro!', 'Bora fechar essa partida!', 'Onze é pra jogar!'];
 
 // Quantos murros na mesa em cada pedido: quanto maior a aposta, maior a bagunça.
 export const MURROS = { 3: 2, 6: 3, 9: 3, 12: 4 };

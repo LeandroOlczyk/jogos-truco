@@ -20,6 +20,9 @@ export const NOBODY = 'nobody'; // mão em que ninguém pontua
 export const PLAYER_COUNTS = [2, 4];
 const CARDS_PER_HAND = 3;
 
+// Mão de onze aceita: quem está com 11 resolveu jogar, e a mão vale 3.
+export const MAO_DE_ONZE_VALUE = 3;
+
 // Valor da mão depois de cada pedido: 1 → truco (3) → seis → nove → doze.
 const NEXT_VALUE = { 1: 3, 3: 6, 6: 9, 9: 12 };
 export const VALUE_NAMES = { 3: 'Truco', 6: 'Seis', 9: 'Nove', 12: 'Doze' };
@@ -69,6 +72,13 @@ export function seriesWinner(state) {
 // as próprias cartas, não tem truco nem correr, e quem ganhar a mão leva a partida.
 const isElevenAll = (score) => score.every((points) => points === WINNING_SCORE - 1);
 
+// Mão de onze: a dupla que está sozinha com 11. No 11 a 11 é escurinha, e ninguém decide nada.
+function elevenTeam(score) {
+  if (isElevenAll(score)) return null;
+  const team = score.findIndex((points) => points === WINNING_SCORE - 1);
+  return team === -1 ? null : team;
+}
+
 // `deck` precisa vir embaralhado de fora, porque o reducer não pode ser aleatório.
 function dealHand(state, deck, starter) {
   const hands = Array.from({ length: state.players }, (_, player) =>
@@ -93,6 +103,9 @@ function dealHand(state, deck, starter) {
     // Decidido na distribuição, e não lido do placar a toda hora: no fim da mão o placar muda,
     // mas as cartas que sobraram na mão não podem virar (ou desvirar) por causa disso.
     escurinha: isElevenAll(state.score),
+    // Mão de onze: a dupla com 11 decide, antes da primeira carta, se joga (a mão vale 3) ou
+    // corre (o adversário ganha 1). Enquanto ela não decide, ninguém joga. null = nada a decidir.
+    decidingTeam: elevenTeam(state.score),
     log: [...state.log, { type: 'deal', player: starter, vira }],
   };
 }
@@ -102,13 +115,24 @@ function dealHand(state, deck, starter) {
 // ---------------------------------------------------------------------------
 
 export function canPlayCard(state, player) {
-  return state.phase === 'playing' && state.truco === null && state.turn === player;
+  return (
+    state.phase === 'playing' &&
+    state.truco === null &&
+    state.decidingTeam === null &&
+    state.turn === player
+  );
 }
 
 // Mão de onze: uma dupla (ou as duas) está com 11, a 1 ponto de fechar a partida.
-// Nessa mão ninguém pode pedir truco.
+// Nessa mão ninguém pode pedir truco: a mão aceita já vale 3.
 export function isMaoDeOnze(state) {
   return state.score.some((points) => points === WINNING_SCORE - 1);
+}
+
+// Só a dupla que está com 11 decide se joga a mão de onze, e qualquer um dos parceiros
+// pode decidir (no 2 contra 2, os dois olham as cartas um do outro antes).
+export function canDecideEleven(state, player) {
+  return state.phase === 'playing' && state.decidingTeam === teamOf(player);
 }
 
 export function canAskTruco(state, player) {
@@ -132,8 +156,10 @@ export function isAwaitingResponse(state, player) {
 // Correr vale tanto para responder a um pedido de truco quanto na sua vez de jogar
 // ("ir pro baralho", quando a mão está ruim). Na escurinha não: ninguém sabe se a mão
 // é ruim, e correr no 11 a 11 seria entregar a partida.
+// Na mão de onze, antes da primeira carta, só a dupla com 11 pode correr (recusar a mão).
 export function canRun(state, player) {
   if (state.escurinha) return false;
+  if (state.decidingTeam !== null) return canDecideEleven(state, player);
   return isAwaitingResponse(state, player) || canPlayCard(state, player);
 }
 
@@ -176,6 +202,8 @@ export function gameReducer(state, action) {
       return raise(state, action.player);
     case 'RUN':
       return run(state, action.player);
+    case 'PLAY_ELEVEN':
+      return playEleven(state, action.player);
     case 'NEXT_HAND':
       if (state.phase !== 'handOver') return state;
       return dealHand(state, action.deck, nextPlayer(state, state.handStarter));
@@ -253,6 +281,7 @@ function finishHand(state, team) {
     score,
     series,
     truco: null,
+    decidingTeam: null,
     handWinner: team,
     phase: gameOver ? 'gameOver' : 'handOver',
     log,
@@ -293,8 +322,21 @@ function raise(state, player) {
   };
 }
 
+// Mão de onze: a dupla com 11 aceita jogar. A mão passa a valer 3 e a primeira carta sai.
+// (Recusar é correr: a mão ainda vale 1, e é esse 1 ponto que o adversário ganha.)
+function playEleven(state, player) {
+  if (!canDecideEleven(state, player)) return state;
+  return {
+    ...state,
+    handValue: MAO_DE_ONZE_VALUE,
+    decidingTeam: null,
+    log: [...state.log, { type: 'eleven', player, value: MAO_DE_ONZE_VALUE }],
+  };
+}
+
 // Quem corre entrega a mão à dupla adversária pelo valor que já estava aceito.
 // Se havia um pedido pendente, ele é descartado: correr do truco vale 1, não 3.
+// Na mão de onze, correr antes de decidir entrega 1; depois de aceitar, entrega 3.
 function run(state, player) {
   if (!canRun(state, player)) return state;
   const next = { ...state, log: [...state.log, { type: 'run', player }] };

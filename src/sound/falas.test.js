@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACEITES, FALAS, MURROS, sortear } from './falas.js';
+import { ACEITES, FALAS, MURROS, ONZE, sortear } from './falas.js';
 
 test('todo pedido tem falas e murros', () => {
   for (const value of [3, 6, 9, 12]) {
@@ -10,7 +10,7 @@ test('todo pedido tem falas e murros', () => {
 });
 
 test('as falas cabem no balão', () => {
-  for (const fala of [...Object.values(FALAS).flat(), ...ACEITES]) {
+  for (const fala of [...Object.values(FALAS).flat(), ...ACEITES, ...ONZE]) {
     assert.ok(fala.length <= 60, `fala comprida demais: ${fala}`);
   }
 });

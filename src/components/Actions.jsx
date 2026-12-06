@@ -1,9 +1,11 @@
 import {
   canAskTruco,
+  canDecideEleven,
   canRaise,
   canRun,
   isAwaitingResponse,
   isMaoDeOnze,
+  MAO_DE_ONZE_VALUE,
   nextValue,
   otherTeam,
   seriesWinner,
@@ -68,9 +70,35 @@ export default function Actions({ state, me, names, teamNames, dispatch, busy, o
     );
   }
 
+  // Mão de onze com você (ou a sua dupla) em 11: antes da primeira carta, jogar ou correr.
+  if (canDecideEleven(state, me)) {
+    const partnerCards = state.players === 4 ? ' e as do seu parceiro' : '';
+    return (
+      <section className="actions">
+        <p className="status">
+          {busy
+            ? 'Embaralhando e distribuindo as cartas…'
+            : `Mão de onze! Olhe as suas cartas${partnerCards}: vai jogar ou correr?`}
+        </p>
+        <button onClick={send('PLAY_ELEVEN')} disabled={busy} title={`A mão passa a valer ${MAO_DE_ONZE_VALUE} pontos`}>
+          Jogar (vale {MAO_DE_ONZE_VALUE})
+        </button>
+        <button className="danger" onClick={send('RUN')} disabled={busy} title="O adversário ganha 1 ponto">
+          Correr (vale 1)
+        </button>
+        <p className="hint rule">
+          Ganhando, {teamNames[teamOf(me)].toLowerCase()} fecha a partida. Perdendo, o adversário ganha{' '}
+          {MAO_DE_ONZE_VALUE}. Correndo, ganha só 1.
+        </p>
+      </section>
+    );
+  }
+
   let status;
   if (busy) {
     status = 'Embaralhando e distribuindo as cartas…';
+  } else if (state.decidingTeam !== null) {
+    status = `Mão de onze: ${teamNames[state.decidingTeam]} está com 11 e decide se joga ou corre…`;
   } else if (state.truco) {
     status = `${names[state.truco.requestedBy]} pediu ${VALUE_NAMES[state.truco.value]}. Aguardando resposta…`;
   } else if (state.turn === me) {
@@ -89,7 +117,10 @@ export default function Actions({ state, me, names, teamNames, dispatch, busy, o
   if (state.escurinha) {
     ruleHint = 'Escurinha! 11 a 11: ninguém vê as cartas, e quem ganhar a mão leva a partida.';
   } else if (isMaoDeOnze(state)) {
-    ruleHint = 'Mão de onze: ninguém pode pedir truco.';
+    ruleHint =
+      state.decidingTeam !== null
+        ? `Mão de onze: jogando, vale ${MAO_DE_ONZE_VALUE}; correndo, o adversário ganha 1. Ninguém pede truco.`
+        : `Mão de onze: a mão vale ${MAO_DE_ONZE_VALUE} e ninguém pode pedir truco.`;
   }
 
   return (

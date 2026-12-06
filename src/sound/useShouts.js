@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { reduceMotion } from '../animation.js';
-import { ACEITES, FALAS, MURROS, sortear } from './falas.js';
+import { ACEITES, FALAS, MURROS, ONZE, sortear } from './falas.js';
 import { playSound, VOICES } from './sounds.js';
 
 const SHOW_MS = 2800; // quanto tempo o balão com a fala fica na tela
@@ -11,7 +11,7 @@ const NO_VOICE_BEATS = [0, 260]; // sem gravação, os murros vêm em sequência
 // (velocidade da gravação: 0.88 = 12% mais lenta e mais grave)
 const PLAYER_RATE = [1, 0.88, 1.1, 0.94];
 
-// Os gritos de truco: quando alguém pede (ou aceita), sorteia uma fala e
+// Os gritos de truco: quando alguém pede (ou aceita, ou topa jogar a mão de onze), sorteia uma fala e
 //   1. toca os murros na mesa (a mesa treme a cada murro) e, se foi você (`me`) quem pediu,
 //      o grito gravado;
 //   2. devolve { id, player, text, value } para o Game mostrar o balão.
@@ -26,18 +26,15 @@ export function useShouts(log, me, muted, boardRef) {
     const fresh = log.slice(seen.current);
     seen.current = log.length;
 
-    const event = fresh.findLast((e) => e.type === 'truco' || e.type === 'accept');
+    const event = fresh.findLast((e) => e.type === 'truco' || e.type === 'accept' || e.type === 'eleven');
     if (!event) return;
 
     const isTruco = event.type === 'truco';
-    setShout({
-      id: log.length,
-      player: event.player,
-      text: isTruco ? sortear(FALAS[event.value]) : sortear(ACEITES),
-      value: isTruco ? event.value : null,
-    });
+    const falas = { truco: FALAS[event.value], accept: ACEITES, eleven: ONZE }[event.type];
+    const text = sortear(falas);
+    setShout({ id: log.length, player: event.player, text, value: isTruco ? event.value : null });
 
-    let times = [0]; // quem aceita dá um murro só
+    let times = [0]; // quem aceita (o truco ou a mão de onze) dá um murro só
     if (isTruco) {
       // Grito gravado só no seu pedido (clicando em "Pedir Truco"); os bots só batem na mesa.
       const voice = event.player === me ? VOICES[event.value] : null;

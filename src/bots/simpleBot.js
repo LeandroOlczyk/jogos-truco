@@ -1,13 +1,17 @@
 // Um bot propositalmente simples. Ele só olha as próprias cartas e a mesa,
 // nunca a mão dos outros jogadores (state.hands[outro]), senão estaria roubando.
+// A única exceção é a da regra: na mão de onze, a dupla com 11 vê as cartas do parceiro.
 
 import { cardStrength } from '../engine/cards.js';
 import {
   canAskTruco,
+  canDecideEleven,
   canPlayCard,
   canRaise,
   isAwaitingResponse,
+  otherTeam,
   teamOf,
+  WINNING_SCORE,
 } from '../engine/game.js';
 
 const MAX_STRENGTH = 13; // zap
@@ -24,16 +28,36 @@ function confidence(state, me) {
   return average + tricksWon * 0.2;
 }
 
+const countStrong = (cards, vira) => cards.filter((card) => cardStrength(card, vira) >= STRONG).length;
+
 // Quantas "cartas fortes" o bot tem: 2, 3 e manilhas na mão, mais as rodadas que a
 // dupla dele já ganhou nesta mão (uma rodada ganha vale como uma carta forte garantida).
 export function strongCards(state, me) {
-  const inHand = state.hands[me].filter((card) => cardStrength(card, state.vira) >= STRONG).length;
+  const inHand = countStrong(state.hands[me], state.vira);
   const tricksWon = state.tricks.filter((trick) => trick.winner === teamOf(me)).length;
   return inHand + tricksWon;
 }
 
+// Mão de onze: joga ou corre? O bot soma as cartas fortes da dupla inteira (no 2 contra 2
+// a regra deixa olhar as cartas do parceiro) e joga com 2 fortes no 1 contra 1, ou 3 na dupla.
+// Se o adversário ainda está longe (até 8), perder os 3 pontos não entrega a partida:
+// aí ele arrisca com uma carta forte a menos. E às vezes arrisca com uma a menos, só para variar.
+export function decideEleven(state, me, random = Math.random) {
+  const team = teamOf(me);
+  const partners = state.hands.map((_, player) => player).filter((player) => teamOf(player) === team);
+  const strong = partners.reduce((sum, player) => sum + countStrong(state.hands[player], state.vira), 0);
+
+  let needed = partners.length === 1 ? 2 : 3;
+  if (state.score[otherTeam(team)] + 3 < WINNING_SCORE) needed -= 1;
+
+  const play = strong >= needed || (strong === needed - 1 && random() < 0.3);
+  return { type: play ? 'PLAY_ELEVEN' : 'RUN', player: me };
+}
+
 // Devolve a ação que o bot quer fazer agora, ou null se não for a vez dele.
 export function decideBotAction(state, me, random = Math.random) {
+  if (canDecideEleven(state, me)) return decideEleven(state, me, random);
+
   const strong = strongCards(state, me);
 
   if (isAwaitingResponse(state, me)) {
