@@ -1,5 +1,6 @@
 import {
   canAskTruco,
+  canCover,
   canDecideEleven,
   canRaise,
   canRun,
@@ -15,7 +16,19 @@ import {
 
 // Mensagem de status + os botões que fazem sentido no momento.
 // `busy` fica true enquanto as cartas estão sendo recolhidas ou distribuídas (animação).
-export default function Actions({ state, me, names, teamNames, dispatch, busy, onNextGame, onNewGame }) {
+// `covering` diz se a sua próxima carta vai coberta; `onToggleCover` arma ou desarma.
+export default function Actions({
+  state,
+  me,
+  names,
+  teamNames,
+  dispatch,
+  busy,
+  covering,
+  onToggleCover,
+  onNextGame,
+  onNewGame,
+}) {
   const send = (type) => () => dispatch({ type, player: me });
 
   if (state.phase === 'gameOver') {
@@ -101,6 +114,8 @@ export default function Actions({ state, me, names, teamNames, dispatch, busy, o
     status = `Mão de onze: ${teamNames[state.decidingTeam]} está com 11 e decide se joga ou corre…`;
   } else if (state.truco) {
     status = `${names[state.truco.requestedBy]} pediu ${VALUE_NAMES[state.truco.value]}. Aguardando resposta…`;
+  } else if (state.turn === me && covering) {
+    status = 'Escolha a carta que vai coberta (vale zero). Desistiu? Clique de novo no botão.';
   } else if (state.turn === me) {
     status = state.escurinha ? 'Sua vez: escolha uma carta, no escuro.' : 'Sua vez: escolha uma carta.';
   } else {
@@ -136,6 +151,15 @@ export default function Actions({ state, me, names, teamNames, dispatch, busy, o
         </button>
       )}
       <button
+        className={`cover${covering ? ' armed' : ''}`}
+        onClick={onToggleCover}
+        disabled={busy || !canCover(state, me)}
+        aria-pressed={covering}
+        title={coverTitle(state, covering)}
+      >
+        Jogar coberta
+      </button>
+      <button
         className="danger"
         onClick={send('RUN')}
         disabled={busy || !canRun(state, me)}
@@ -154,4 +178,12 @@ export default function Actions({ state, me, names, teamNames, dispatch, busy, o
       )}
     </section>
   );
+}
+
+// Explica o botão de carta coberta, inclusive quando ele está bloqueado.
+function coverTitle(state, covering) {
+  if (state.escurinha) return 'Na escurinha as cartas já estão viradas.';
+  if (state.tricks.length === 0) return 'Carta coberta só a partir da 2ª rodada.';
+  if (covering) return 'Clique de novo para desistir e jogar a carta aberta.';
+  return 'A próxima carta vai virada para baixo: vale zero, e ninguém vê qual é.';
 }

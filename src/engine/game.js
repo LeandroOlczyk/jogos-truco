@@ -94,7 +94,7 @@ function dealHand(state, deck, starter) {
     turn: starter,
     hands,
     vira,
-    table: [], // cartas da rodada atual: [{ player, card }]
+    table: [], // cartas da rodada atual: [{ player, card, covered? }]
     tricks: [], // rodadas já jogadas: [{ plays, winner (dupla), winningPlayer }]
     handValue: 1,
     truco: null, // pedido pendente: { requestedBy, value }
@@ -121,6 +121,21 @@ export function canPlayCard(state, player) {
     state.decidingTeam === null &&
     state.turn === player
   );
+}
+
+// Carta coberta: jogada virada para baixo, da 2ª rodada em diante, para o adversário não ver
+// o que era. Ela vale zero: perde para qualquer carta aberta, até para o 4. Na escurinha não
+// faz sentido, porque as cartas já vêm viradas.
+export function canCover(state, player) {
+  return canPlayCard(state, player) && state.tricks.length > 0 && !state.escurinha;
+}
+
+// Força de uma carta jogada na mesa. As cartas abertas valem de 0 (o 4) a 13 (o zap); a coberta
+// vale menos que todas. Bots e regras usam esta função, e não cardStrength, para nunca
+// "espiarem" uma carta coberta.
+const COVERED_STRENGTH = -1;
+export function playStrength(play, vira) {
+  return play.covered ? COVERED_STRENGTH : cardStrength(play.card, vira);
 }
 
 // Mão de onze: uma dupla (ou as duas) está com 11, a 1 ponto de fechar a partida.
@@ -193,7 +208,7 @@ export function resolveHand(results) {
 export function gameReducer(state, action) {
   switch (action.type) {
     case 'PLAY_CARD':
-      return playCard(state, action.player, action.cardIndex);
+      return playCard(state, action.player, action.cardIndex, action.covered === true);
     case 'ASK_TRUCO':
       return askTruco(state, action.player);
     case 'ACCEPT':
@@ -221,29 +236,34 @@ export function gameReducer(state, action) {
 
 // Ações inválidas (fora da vez, carta inexistente...) devolvem o estado sem mudança.
 
-function playCard(state, player, cardIndex) {
+// `covered`: jogar a carta coberta (virada para baixo). Veja canCover.
+function playCard(state, player, cardIndex, covered = false) {
   if (!canPlayCard(state, player)) return state;
+  if (covered && !canCover(state, player)) return state;
   const card = state.hands[player][cardIndex];
   if (!card) return state;
 
   const hands = state.hands.map((hand, p) =>
     p === player ? hand.filter((_, i) => i !== cardIndex) : hand,
   );
-  const table = [...state.table, { player, card }];
-  const next = { ...state, hands, table, log: [...state.log, { type: 'play', player, card }] };
+  // A carta coberta continua no estado (a tela é que não mostra qual é).
+  const play = covered ? { player, card, covered: true } : { player, card };
+  const table = [...state.table, play];
+  const next = { ...state, hands, table, log: [...state.log, { type: 'play', ...play }] };
 
   if (table.length < state.players) return { ...next, turn: nextPlayer(state, player) };
   return finishTrick(next);
 }
 
 function finishTrick(state) {
-  const strengths = state.table.map((play) => cardStrength(play.card, state.vira));
+  const strengths = state.table.map((play) => playStrength(play, state.vira));
   const best = Math.max(...strengths);
   const bestPlays = state.table.filter((_, i) => strengths[i] === best);
   const bestTeams = new Set(bestPlays.map((play) => teamOf(play.player)));
 
   // Só empata quando as cartas mais fortes são de duplas diferentes.
   // Se o empate é entre parceiros, a dupla ganha a rodada do mesmo jeito.
+  // Se as duas duplas jogaram só cartas cobertas, também empata ("cangou").
   const winner = bestTeams.size > 1 ? TIE : teamOf(bestPlays[0].player);
   const winningPlayer = winner === TIE ? null : bestPlays[0].player;
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAskTruco,
+  canCover,
   canDecideEleven,
   canPlayCard,
   canRun,
@@ -36,6 +37,8 @@ const strongVsWeak = () =>
 
 const play = (state, player, cardIndex = 0) =>
   gameReducer(state, { type: 'PLAY_CARD', player, cardIndex });
+const cover = (state, player, cardIndex = 0) =>
+  gameReducer(state, { type: 'PLAY_CARD', player, cardIndex, covered: true });
 const act = (state, type, player) => gameReducer(state, { type, player });
 
 test('resolveHand cobre as regras de empate', () => {
@@ -437,4 +440,60 @@ test('2x2: na mão de onze qualquer um da dupla com 11 decide', () => {
   assert.equal(canDecideEleven(state, 2), false);
   assert.equal(act(state, 'PLAY_ELEVEN', 3).handValue, 3);
   assert.deepEqual(act(state, 'RUN', 3).score, [4, 11]);
+});
+
+// ---------------------------------------------------------------------------
+// Carta coberta
+// ---------------------------------------------------------------------------
+
+// Primeira rodada de strongVsWeak: o jogador 0 ganha com o zap e abre a 2ª.
+// Sobram para o jogador 0: 3 e 4; para o jogador 1: A e 5.
+const secondTrick = () => play(play(strongVsWeak(), 0), 1);
+
+test('carta coberta: não vale na primeira rodada', () => {
+  const state = strongVsWeak();
+  assert.equal(canCover(state, 0), false);
+  assert.equal(cover(state, 0), state);
+  assert.equal(canCover(secondTrick(), 0), true);
+  assert.equal(canCover(secondTrick(), 1), false); // fora da vez, nem coberta
+});
+
+test('carta coberta vale zero: até o 4 ganha dela', () => {
+  let state = cover(secondTrick(), 0, 0); // o jogador 0 cobre o 3
+  assert.deepEqual(state.table, [{ player: 0, card: card('3', 'copas'), covered: true }]);
+  assert.deepEqual(state.log.at(-1), { type: 'play', player: 0, card: card('3', 'copas'), covered: true });
+  state = play(state, 1, 1); // 5
+  assert.equal(state.tricks[1].winner, 1);
+  assert.equal(state.tricks[1].plays[0].covered, true); // continua coberta na rodada já jogada
+
+  // E o contrário: o jogador 1 cobre o A e perde para o 4.
+  state = play(secondTrick(), 0, 1); // 4
+  state = cover(state, 1, 0); // A coberto
+  assert.equal(state.tricks[1].winner, 0);
+  assert.equal(state.phase, 'handOver');
+  assert.deepEqual(state.score, [1, 0]);
+});
+
+test('carta coberta: duas cobertas empatam, e vale quem ganhou a primeira', () => {
+  let state = cover(cover(secondTrick(), 0), 1);
+  assert.equal(state.tricks[1].winner, TIE);
+  assert.equal(state.phase, 'handOver');
+  assert.equal(state.handWinner, 0);
+});
+
+test('carta coberta: na escurinha ninguém cobre', () => {
+  let state = dealAt([11, 11]);
+  state = play(play(state, 1), 0); // 1ª rodada
+  assert.equal(canCover(state, state.turn), false);
+  assert.equal(cover(state, state.turn), state);
+});
+
+test('2x2: carta coberta do parceiro não atrapalha a carta boa da dupla', () => {
+  let state = playRound(fourPlayers()); // o jogador 2 ganha a 1ª com o zap e abre a 2ª
+  state = play(state, 2); // 6♣
+  state = play(state, 3); // 4♥
+  state = cover(state, 0); // o jogador 0 cobre o 4♣
+  state = play(state, 1); // 4♦
+  assert.equal(state.tricks[1].winner, 0); // o 6 do parceiro ganha
+  assert.equal(state.phase, 'handOver');
 });

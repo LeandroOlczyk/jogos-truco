@@ -49,6 +49,7 @@ export default function Table({ state, timing, seats, myTeam }) {
                 key={`${state.handNumber}-${play.card.rank}-${play.card.suit}`}
                 card={play.card}
                 vira={state.vira}
+                faceDown={play.covered} // carta coberta: ninguém vê qual é, nem você
                 small
                 className={`played${status}`}
               />

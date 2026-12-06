@@ -93,3 +93,26 @@ test('2x2: na mão de onze o bot conta as cartas fortes do parceiro', () => {
   const semParceiro = { ...state, hands: [hands[0], hands[1], hands[2], nada] };
   assert.equal(decideEleven(semParceiro, 1, sempre(0.99)).type, 'RUN');
 });
+
+// Carta coberta. Você (0) tem zap, 3 e 4; o bot (1) tem K, A e 5. Vira = 7, manilha = Q.
+const inicio = () =>
+  createGame([...forte.slice(0, 2), card('4', 'ouros'), card('K', 'espadas'), card('A', 'copas'), card('5', 'copas'), card('7', 'ouros')]);
+const jogar = (state, player, cardIndex, covered = false) =>
+  gameReducer(state, { type: 'PLAY_CARD', player, cardIndex, covered });
+// Na 1ª rodada você joga o zap e o bot descarta o 5. Na 2ª, você abre.
+const segundaRodada = () => jogar(jogar(inicio(), 0, 0), 1, 2);
+
+test('na 1ª rodada o bot descarta aberto (coberta só da 2ª em diante)', () => {
+  const state = jogar(inicio(), 0, 0); // zap
+  assert.deepEqual(decideBotAction(state, 1, sempre(0.99)), { type: 'PLAY_CARD', player: 1, cardIndex: 2 });
+});
+
+test('sem carta para ganhar a rodada, o bot descarta coberto', () => {
+  const state = jogar(segundaRodada(), 0, 0); // o 3
+  assert.deepEqual(decideBotAction(state, 1, sempre(0.99)), { type: 'PLAY_CARD', player: 1, cardIndex: 0, covered: true });
+});
+
+test('o bot não espia a carta coberta: ganha dela com a carta mais fraca, aberta', () => {
+  const state = jogar(segundaRodada(), 0, 0, true); // o 3, coberto
+  assert.deepEqual(decideBotAction(state, 1, sempre(0.99)), { type: 'PLAY_CARD', player: 1, cardIndex: 0 });
+});

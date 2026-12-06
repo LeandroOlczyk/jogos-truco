@@ -12,6 +12,7 @@ import Table from './components/Table.jsx';
 import ThemePicker from './components/ThemePicker.jsx';
 import { createDeck, shuffle } from './engine/cards.js';
 import {
+  canCover,
   canDecideEleven,
   canPlayCard,
   createGame,
@@ -120,6 +121,18 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   }, [handEnded]);
 
   const isActive = (player) => canPlayCard(state, player);
+
+  // "Jogar coberta": o botão arma a próxima carta que você clicar. Fica armado só na rodada em
+  // que foi clicado (a chave junta a mão e a rodada), então nunca sobra para a rodada seguinte.
+  const roundKey = `${state.handNumber}:${state.tricks.length}`;
+  const [coverRound, setCoverRound] = useState(null);
+  const covering = coverRound === roundKey && canCover(state, HUMAN);
+  const toggleCover = () => setCoverRound(covering ? null : roundKey);
+  function playMyCard(cardIndex) {
+    dispatch({ type: 'PLAY_CARD', player: HUMAN, cardIndex, covered: covering });
+    setCoverRound(null);
+  }
+
   // Mão de onze com a sua dupla em 11: a regra deixa olhar as cartas do parceiro antes de decidir.
   // Elas aparecem depois de distribuídas e voltam a ficar viradas assim que você decide.
   const showPartnerCards = canDecideEleven(state, HUMAN) && !dealing && !collecting;
@@ -154,8 +167,9 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           active={isActive(HUMAN)}
           shout={shoutOf(HUMAN)}
           faceDown={state.escurinha} // na escurinha (11 a 11) nem você vê as suas cartas
+          covering={covering}
           disabled={!canPlayCard(state, HUMAN) || collecting || dealing}
-          onPlay={(cardIndex) => dispatch({ type: 'PLAY_CARD', player: HUMAN, cardIndex })}
+          onPlay={playMyCard}
         />
 
         <Actions
@@ -165,6 +179,8 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           teamNames={teams}
           dispatch={dispatch}
           busy={collecting || dealing}
+          covering={covering}
+          onToggleCover={toggleCover}
           onNextGame={() => collectThen({ type: 'NEXT_GAME' })}
           onNewGame={() => {
             setBots(sortearNomes(players - 1)); // jogo novo, adversários novos

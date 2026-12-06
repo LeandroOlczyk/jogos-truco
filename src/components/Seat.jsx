@@ -4,12 +4,13 @@ import Card from './Card.jsx';
 // `position` é 'bottom' (você), 'top', 'left' ou 'right'.
 // `timing` vem de dealTiming() (animation.js) e diz quando cada carta chega.
 // `shout` é o grito de truco desse jogador (veja useShouts.js), mostrado num balão.
-export default function Seat({ state, timing, player, position, name, active, shout, faceDown, onPlay, disabled }) {
+// `covering` marca as suas cartas quando a próxima vai ser jogada coberta.
+export default function Seat({ state, timing, player, position, name, active, shout, faceDown, covering, onPlay, disabled }) {
   const cards = state.hands[player];
   const sideways = position === 'left' || position === 'right';
 
   return (
-    <section className={`seat seat-${position}${active ? ' active' : ''}`}>
+    <section className={`seat seat-${position}${active ? ' active' : ''}${covering ? ' covering' : ''}`}>
       <span className="seat-name">{name}</span>
       {shout && (
         // A chave muda a cada grito, para o balão "explodir" de novo mesmo se for o mesmo jogador.

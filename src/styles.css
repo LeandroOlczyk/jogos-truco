@@ -310,6 +310,12 @@ button.card:disabled {
 button.card:disabled img {
   filter: brightness(0.85);
 }
+/* Coberta armada: as suas cartas ficam contornadas, avisando que a próxima vai virada */
+.seat.covering button.card:not(:disabled) {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
 
 /* ---------------------------------------------------------------------------
    Centro da mesa
@@ -563,6 +569,16 @@ button.card:disabled img {
 .actions button.danger {
   background: #e0e0e0;
   color: #222;
+}
+/* "Jogar coberta": só o contorno; armado, fica cheio como os outros botões */
+.actions button.cover {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+}
+.actions button.cover.armed {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 .actions button:disabled {
   opacity: 0.4;

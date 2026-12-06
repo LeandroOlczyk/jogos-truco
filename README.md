@@ -83,10 +83,14 @@ O motor (`engine/`) não sabe que o React existe. A tela só lê o estado e envi
   fica bloqueado, então a punição de quem pede truco nessa mão nunca chega a acontecer.
 - Escurinha (mão de ferro): no 11 a 11 todas as cartas vêm viradas, inclusive as suas, e os
   bots também jogam no escuro. Não tem truco nem correr: quem ganhar a mão leva a partida.
+- Carta coberta: da 2ª rodada em diante dá para jogar a carta virada para baixo (botão "Jogar
+  coberta" e depois a carta). Ela vale zero, perde até para o 4, e ninguém vê qual era. Se as
+  duas duplas jogarem só cobertas, a rodada empata. Os bots cobrem a carta que vai para o
+  descarte (quando não dá para ganhar a rodada, ou o parceiro já está ganhando). Na escurinha
+  não tem coberta, porque as cartas já vêm viradas (`canCover` e `playStrength`).
 
 ## Ainda não implementado
 
-- Jogar carta coberta (encoberta)
 - Sinais entre parceiros no 2 contra 2
 
 ## Créditos

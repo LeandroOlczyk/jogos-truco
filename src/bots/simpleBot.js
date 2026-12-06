@@ -5,11 +5,13 @@
 import { cardStrength } from '../engine/cards.js';
 import {
   canAskTruco,
+  canCover,
   canDecideEleven,
   canPlayCard,
   canRaise,
   isAwaitingResponse,
   otherTeam,
+  playStrength,
   teamOf,
   WINNING_SCORE,
 } from '../engine/game.js';
@@ -88,20 +90,22 @@ export function decideBotAction(state, me, random = Math.random) {
   const weakest = options[0];
   const strongest = options[options.length - 1];
 
-  let choice;
-  if (state.table.length === 0) {
-    // Abre a rodada com a carta mais forte.
-    choice = strongest;
-  } else {
-    const strengths = state.table.map((play) => cardStrength(play.card, state.vira));
-    const best = Math.max(...strengths);
-    const rivalHasBest = state.table.some(
-      (play, i) => strengths[i] === best && teamOf(play.player) !== teamOf(me),
-    );
-    // Se o parceiro já está ganhando, não gasta carta boa: descarta a pior.
-    // Senão, tenta ganhar com a carta mais fraca possível; se não der, descarta a pior.
-    choice = rivalHasBest ? (options.find((o) => o.strength > best) ?? weakest) : weakest;
-  }
+  // Abre a rodada com a carta mais forte.
+  if (state.table.length === 0) return { type: 'PLAY_CARD', player: me, cardIndex: strongest.index };
 
-  return { type: 'PLAY_CARD', player: me, cardIndex: choice.index };
+  // playStrength, e não cardStrength: uma carta coberta na mesa vale zero, e o bot não sabe qual é.
+  const strengths = state.table.map((play) => playStrength(play, state.vira));
+  const best = Math.max(...strengths);
+  const rivalHasBest = state.table.some(
+    (play, i) => strengths[i] === best && teamOf(play.player) !== teamOf(me),
+  );
+  // Se o parceiro já está ganhando, não gasta carta boa: descarta a pior.
+  // Senão, tenta ganhar com a carta mais fraca possível; se não der, descarta a pior.
+  const choice = rivalHasBest ? (options.find((o) => o.strength > best) ?? weakest) : weakest;
+
+  // Uma carta mais fraca que a melhor da mesa não muda a rodada (ou perde, ou o parceiro já
+  // está ganhando). Da 2ª rodada em diante, o bot joga essa carta coberta: o resultado é o
+  // mesmo e o adversário fica sem saber o que ele tinha.
+  const covered = choice.strength < best && canCover(state, me);
+  return { type: 'PLAY_CARD', player: me, cardIndex: choice.index, ...(covered && { covered: true }) };
 }
