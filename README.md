@@ -24,8 +24,18 @@ No fim de cada mão aparece uma frase no meio da mesa por 2 segundos: comemoraç
 (ou a sua dupla) ganha, zoeira quando perde. Depois as cartas são recolhidas e a próxima mão é
 distribuída sozinha, sem botão. As frases ficam em `src/mensagens.js`: é só acrescentar as suas.
 
-Os bots pedem truco (e aumentam para seis, nove, doze) quando têm duas cartas fortes, contando
-as rodadas que a dupla já ganhou: 2, 3 e manilhas. Veja `strongCards` em `src/bots/simpleBot.js`.
+Os bots jogam com jeito de gente (`src/bots/simpleBot.js`): pedem truco com mão boa (2, 3,
+manilhas e rodadas já ganhas contam como cartas fortes), mas também blefam sem ter nada, olham o
+placar (perdendo, arriscam mais; se correr já entrega a partida, aceitam), lembram das cartas que
+já saíram (sabem quando a carta deles virou a maior), empatam quando empatar resolve a mão e às
+vezes guardam a carta mais forte para o fim, esperando você pedir truco para aumentar em cima.
+
+Cada bot tem o seu perfil (`src/bots/perfis.js`, onde também fica o nome dele: criar, renomear
+ou mudar um bot é mexer num lugar só): o quanto mente, o quanto arrisca, o quanto esconde o
+jogo, se conta as cartas e o tempo que leva para jogar. O Armando Pinto truca até sem
+nada, o Zé do Fusca corre de qualquer grito, o Akino Rego nunca blefa, o Tomaz Turbando aceita
+tudo e o Zelador Osvaldo fica quieto com mão boa. Passe o mouse no nome do bot para ver o jeito
+dele.
 
 A tela se ajusta ao tamanho da janela: o tamanho das cartas sai da altura disponível
 (variável `--card-w` em `src/styles.css`), então a mesa inteira cabe sem rolar a página.

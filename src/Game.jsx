@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { COLLECT_MS, DEFAULT_DEAL_MS, dealTiming, HAND_MESSAGE_DELAY_MS, HAND_MESSAGE_MS } from './animation.js';
-import { sortearNomes } from './bots/nomes.js';
+import { sortearBots } from './bots/perfis.js';
 import { decideBotAction } from './bots/simpleBot.js';
 import Actions from './components/Actions.jsx';
 import GameOverBanner from './components/GameOverBanner.jsx';
@@ -30,10 +30,11 @@ const HUMAN = 0;
 
 // Onde cada jogador senta, na ordem da vez. Com 4, o parceiro fica à sua frente.
 const SEATS = { 2: ['bottom', 'top'], 4: ['bottom', 'right', 'top', 'left'] };
-// Os bots ganham nomes engraçados (src/bots/nomes.js), sorteados a cada jogo começado do zero.
+// Os bots (nome e jeito de jogar, em src/bots/perfis.js) são sorteados a cada jogo começado do zero.
 // Com 4, a ordem da vez é: você, rival da direita, parceiro (à sua frente), rival da esquerda.
-const playerNames = (bots) => ['Você', ...bots];
-const buildTeamNames = (players, bots) => (players === 2 ? ['Você', bots[0]] : ['Sua dupla', 'Dupla rival']);
+// Você é o jogador 0 (HUMAN) e não tem perfil: só o nome.
+const seatPlayers = (bots) => [{ nome: 'Você' }, ...bots];
+const buildTeamNames = (players, names) => (players === 2 ? names : ['Sua dupla', 'Dupla rival']);
 // Nos copos da melhor de 3 cabe pouco texto: só quem ganhou, do seu ponto de vista.
 const SERIES_LABELS = { 2: ['Você', 'Ele'], 4: ['Nós', 'Eles'] };
 
@@ -49,7 +50,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   const [state, dispatch] = useReducer(gameReducer, players, (n) => createGame(newDeck(), n));
   const [muted, setMuted] = useState(false);
   const [collecting, setCollecting] = useState(false);
-  const [bots, setBots] = useState(() => sortearNomes(players - 1));
+  const [bots, setBots] = useState(() => sortearBots(players - 1));
 
   // A distribuição dura o mesmo tempo que o som de embaralhar (lido do arquivo de áudio).
   // Recalcula a cada mão: na primeira, o som pode ainda não ter terminado de carregar.
@@ -67,8 +68,10 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   }, [state.handNumber, timing]);
 
   const seats = SEATS[players];
-  const names = playerNames(bots);
-  const teams = buildTeamNames(players, bots);
+  // Cada bot joga do seu jeito (src/bots/perfis.js): uns mentem mais, outros arriscam mais.
+  const perfis = seatPlayers(bots);
+  const names = perfis.map((jogador) => jogador.nome);
+  const teams = buildTeamNames(players, names);
 
   useGameSounds(state.log, HUMAN, muted);
 
@@ -81,9 +84,9 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
   // O cleanup cancela o timer se o estado mudar antes de ele disparar.
   useEffect(() => {
     if (collecting || dealing) return;
-    const action = nextBotAction(state);
+    const action = nextBotAction(state, perfis);
     if (!action) return;
-    const timer = setTimeout(() => dispatch(action), botDelay(state));
+    const timer = setTimeout(() => dispatch(action), botDelay(state, perfis[action.player]));
     return () => clearTimeout(timer);
   }, [state, collecting, dealing]);
 
@@ -149,6 +152,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
               player={player}
               position={position}
               name={names[player]}
+              nameHint={perfis[player].jeito}
               active={isActive(player)}
               shout={shoutOf(player)}
               faceDown={!(showPartnerCards && teamOf(player) === teamOf(HUMAN))}
@@ -183,7 +187,7 @@ export default function Game({ players, theme, onThemeChange, onExit }) {
           onToggleCover={toggleCover}
           onNextGame={() => collectThen({ type: 'NEXT_GAME' })}
           onNewGame={() => {
-            setBots(sortearNomes(players - 1)); // jogo novo, adversários novos
+            setBots(sortearBots(players - 1)); // jogo novo, adversários novos
             collectThen({ type: 'NEW_GAME' });
           }}
         />
@@ -227,8 +231,8 @@ function handOutcome(winner, myTeam) {
   return winner === myTeam ? 'vitoria' : 'derrota';
 }
 
-// Procura o primeiro bot que tem algo a fazer agora.
-function nextBotAction(state) {
+// Procura o primeiro bot que tem algo a fazer agora. Cada um decide com o seu perfil.
+function nextBotAction(state, perfis) {
   for (let player = 0; player < state.players; player++) {
     if (player === HUMAN) continue;
     // Quando a sua dupla precisa responder a um truco, ou decidir se joga a mão de onze,
@@ -236,15 +240,22 @@ function nextBotAction(state) {
     if (teamOf(player) === teamOf(HUMAN) && (isAwaitingResponse(state, player) || canDecideEleven(state, player))) {
       continue;
     }
-    const action = decideBotAction(state, player);
+    const action = decideBotAction(state, player, Math.random, perfis[player]);
     if (action) return action;
   }
   return null;
 }
 
 // Quanto tempo o bot "pensa" antes de agir (a espera da distribuição já foi feita antes).
-function botDelay(state) {
-  if (state.truco || state.decidingTeam !== null) return ANSWER_TRUCO_DELAY_MS;
+// Cada bot tem o seu ritmo (perfil.ritmo) e, como gente, nunca demora sempre o mesmo tanto.
+// Depois de um grito ou do fim de uma rodada, nem o mais apressado responde antes do tempo de
+// ouvir o grito e ver quem ganhou: ali o ritmo só serve para deixar o bot mais lento.
+function botDelay(state, perfil) {
+  const answering = state.truco || state.decidingTeam !== null;
   const trickJustEnded = state.table.length === 0 && state.tricks.length > 0;
-  return trickJustEnded ? AFTER_TRICK_DELAY_MS : BOT_DELAY_MS;
+  if (answering || trickJustEnded) {
+    const base = answering ? ANSWER_TRUCO_DELAY_MS : AFTER_TRICK_DELAY_MS;
+    return base * Math.max(1, perfil.ritmo) * (1 + Math.random() * 0.3);
+  }
+  return BOT_DELAY_MS * perfil.ritmo * (0.8 + Math.random() * 0.4);
 }
